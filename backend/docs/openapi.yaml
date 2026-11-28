@@ -1,0 +1,100 @@
+openapi: 3.1.0
+info:
+  title: Beauty Land Cosmetic E-Commerce API v1
+  version: 1.0.0
+  description: Production REST API v1 for Beauty Land React SPA, Customer Portal, Admin CMS/ERP, and Scoped Partner API.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Database and cache liveness probe
+      responses:
+        '200': { description: Healthy }
+        '503': { description: Degraded dependency }
+  /auth/otp/request:
+    post:
+      summary: Request 6-digit SMS OTP for Iranian mobile
+      responses:
+        '200': { description: OTP queued }
+        '429': { description: Locked or rate-limited (RFC 7807 problem+json) }
+  /auth/otp/verify:
+    post:
+      summary: Verify OTP and merge guest cart/wishlist
+      responses:
+        '200': { description: Authenticated customer session/token }
+        '422': { description: Invalid or expired code }
+        '429': { description: Account locked after max attempts }
+  /auth/admin/login:
+    post:
+      summary: Staff/Admin credential login
+      responses:
+        '200': { description: Authenticated staff user with resolved permissions }
+        '401': { description: Invalid credentials }
+  /storefront/bootstrap:
+    get:
+      summary: Cached storefront payload with stampede lock and ETag support
+      responses:
+        '200': { description: Bootstrap payload }
+        '304': { description: Not Modified }
+  /products:
+    get:
+      summary: Faceted catalog query supporting cursor keyset and indexed pagination
+      responses:
+        '200': { description: Filtered product cards }
+  /products/{slug}:
+    get:
+      summary: Published product detail with shades, volumes, reviews, Q&A
+      responses:
+        '200': { description: Product detail }
+  /cart:
+    get:
+      summary: Get guest or customer cart summary
+      responses:
+        '200': { description: Cart summary }
+  /checkout:
+    post:
+      summary: Idempotent transactional checkout with server-side pricing, inventory locking, and gateway initiation
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: false
+          schema: { type: string }
+      responses:
+        '201': { description: Order created and payment session initiated }
+        '409': { description: Idempotency key payload mismatch }
+        '422': { description: Validation, coupon, or insufficient stock failure }
+  /payments/callback/{gateway}:
+    get:
+      summary: Idempotent PSP callback verification and stock settlement/rollback
+      responses:
+        '200': { description: Payment verified or safely rolled back }
+        '422': { description: Amount or authority tampering detected }
+  /me/orders:
+    get:
+      summary: Customer owned order list (BOLA guarded)
+      responses:
+        '200': { description: Paginated customer orders }
+  /partner/products:
+    get:
+      summary: External partner catalog feed authenticated by X-Api-Key + CIDR + optional HMAC
+      responses:
+        '200': { description: Authorized product list }
+        '401': { description: Invalid key or expired/invalid HMAC }
+        '403': { description: IP restricted or insufficient scope }
+  /admin/overview:
+    get:
+      summary: Dashboard P&L summary and operational counters
+      responses:
+        '200': { description: Dashboard metrics }
+  /admin/accounting/summary:
+    get:
+      summary: P&L statement matching frontend formulas
+      responses:
+        '200': { description: Accounting P&L summary }
+  /admin/media/upload:
+    post:
+      summary: Secure EXIF-stripped WebP image upload and responsive variant generator
+      responses:
+        '201': { description: Uploaded WebP asset and responsive variants }
+        '422': { description: Unsafe polyglot or invalid image rejected }

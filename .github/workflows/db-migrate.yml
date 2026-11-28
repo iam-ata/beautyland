@@ -1,0 +1,46 @@
+name: Database Migrate & Seed (Cloud DB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'Run DatabaseSeeder after migrations (idempotent initial catalog & admin setup)'
+        required: true
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+jobs:
+  migrate:
+    name: Run Laravel Migrations on Cloud Database
+    runs-on: ubuntu-latest
+    working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_pgsql, pdo_mysql, pdo_sqlite, intl, gd, zip
+          coverage: none
+      - run: composer install --no-dev --no-interaction --prefer-dist --no-progress
+      - name: Verify DATABASE_URL secret & run migrations
+        env:
+          APP_ENV: production
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.DATABASE_URL }}
+          ADMIN_INITIAL_PASSWORD: ${{ secrets.ADMIN_INITIAL_PASSWORD }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "ERROR: Missing DATABASE_URL repository secret in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          php artisan migrate --force
+          if [ "${{ inputs.seed }}" = "true" ]; then
+            if [ -z "$ADMIN_INITIAL_PASSWORD" ]; then
+              echo "ERROR: Missing ADMIN_INITIAL_PASSWORD repository secret before seeding."
+              exit 1
+            fi
+            php artisan db:seed --force
+          fi

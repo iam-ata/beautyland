@@ -1,0 +1,11 @@
+{
+  "name": "Cosmetic Admin CMS Generator",
+  "id": "cosmetic-admin-cms-generator-101",
+  "api": "1.0.0",
+  "main": "code.js",
+  "capabilities": [],
+  "enableProposedApi": false,
+  "editorType": [
+    "figma"
+  ]
+}

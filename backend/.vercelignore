@@ -1,0 +1,8 @@
+tests
+database/*.sqlite*
+storage/logs/*
+storage/framework/testing/*
+docs
+.env
+.env.*
+.phpunit.result.cache

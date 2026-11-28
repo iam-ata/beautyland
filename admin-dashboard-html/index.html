@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت جامع فروشگاه و CRM آرایشی | Cosmetic E-Commerce Enterprise Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Brand Color Tokens (Master Project 2CybSJNUKAzGEEbpOuqwW0) */
+      --berry-10: #FFF0F7;
+      --berry-20: #FFD0E7;
+      --berry-30: #FFAFD6;
+      --berry-40: #FF8EC6;
+      --berry-50: #FF6EB5;
+      --berry-60: #E24F97; /* Primary Brand CTA */
+      --berry-70: #C03479; /* Primary Hover */
+      --berry-80: #9E1E5D; /* Active / Pressed */
+      --berry-90: #7C0E44;
+      --berry-100: #200412;
+
+      /* Botanical Bio-Green (Emerald & Guarantee) */
+      --emerald-10: #F0FFF8;
+      --emerald-20: #D0FFE8;
+      --emerald-30: #AFFFD8;
+      --emerald-60: #4FE29B;
+      --emerald-70: #34C07D;
+      --emerald-80: #1E9E61; /* In-Stock */
+      --emerald-100: #035A30;
+
+      /* Obsidian Dark Scale */
+      --obsidian-base: #0A0B12;
+      --obsidian-muted: #161922;
+      --obsidian-border: #242938;
+
+      /* Semantics */
+      --amber: #D97706;
+      --amber-tint: #FEF3C7;
+      --red: #DC2626;
+      --red-tint: #FEE2E2;
+      --blue: #1890FF; /* SnappPay Action */
+      --blue-tint: #EFF6FF;
+
+      /* Neutrals */
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-muted: #F1F5F9;
+
+      /* Typography */
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+      --sidebar-text: #CBD5E1;
+
+      --font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --transition-fast: 0.15s ease;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    /* Top Executive Bar & Global Switcher */
+    #top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      background: var(--obsidian-base);
+      border-bottom: 1px solid var(--obsidian-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+
+    .brand-id-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--berry-60);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .brand-badge {
+      background: rgba(226, 79, 151, 0.2);
+      border: 1px solid var(--berry-60);
+      color: var(--berry-30);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .global-nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--obsidian-muted);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--obsidian-border);
+    }
+
+    .global-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--sidebar-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .global-tab-btn:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .global-tab-btn.active {
+      background: var(--berry-60);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 2px 4px rgba(226, 79, 151, 0.35);
+    }
+
+    .top-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--text-light);
+      font-size: 11px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-60);
+      box-shadow: 0 0 0 3px rgba(79, 226, 155, 0.25);
+    }
+
+    /* Main Application Structure */
+    #app-container {
+      margin-top: 52px;
+      display: flex;
+      width: 100%;
+      min-height: calc(100vh - 52px);
+    }
+
+    /* 260px Persistent Dark Sidebar (RTL: on Right) */
+    aside#main-sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--obsidian-base);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--obsidian-border);
+      position: sticky;
+      top: 52px;
+      height: calc(100vh - 52px);
+      overflow-y: auto;
+    }
+
+    .sidebar-section-header {
+      padding: 16px 16px 8px 16px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-nav-list {
+      list-style: none;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sidebar-nav-item a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+      cursor: pointer;
+    }
+
+    .sidebar-nav-item a:hover {
+      background: var(--obsidian-muted);
+      color: white;
+    }
+
+    .sidebar-nav-item.active a {
+      background: var(--berry-60);
+      color: white;
+      font-weight: 700;
+    }
+
+    .sidebar-pill {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: var(--obsidian-border);
+      color: white;
+      font-weight: 700;
+    }
+
+    .sidebar-nav-item.active .sidebar-pill {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .sidebar-user-block {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--obsidian-border);
+      background: var(--obsidian-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--berry-60);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Main Content Area */
+    main#main-workspace {
+      flex: 1;
+      padding: 24px 32px 60px 32px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .workspace-screen {
+      display: none;
+    }
+
+    .workspace-screen.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shared UI Components */
+    .screen-header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .breadcrumb-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .breadcrumb-trail {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .screen-main-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .header-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--berry-60);
+      color: white;
+    }
+    .btn-primary:hover {
+      background: var(--berry-70);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: var(--border-muted);
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 11px;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .badge-instock {
+      background: var(--emerald-10);
+      color: var(--emerald-80);
+      border: 1px solid var(--emerald-20);
+    }
+
+    .badge-lowstock {
+      background: var(--amber-tint);
+      color: var(--amber);
+      border: 1px solid #FDE68A;
+    }
+
+    .badge-outofstock {
+      background: var(--red-tint);
+      color: var(--red);
+      border: 1px solid #FECACA;
+    }
+
+    .badge-processing {
+      background: var(--berry-10);
+      color: var(--berry-60);
+      border: 1px solid var(--berry-20);
+    }
+
+    .badge-blue {
+      background: var(--blue-tint);
+      color: var(--blue);
+      border: 1px solid #BFDBFE;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* KPI Metrics Row */
+    .kpi-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-box-title {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-box-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-box-delta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      width: fit-content;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      width: 320px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 11px;
+      width: 100%;
+      color: var(--text-main);
+    }
+
+    .select-dropdown {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.enterprise-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    table.enterprise-table th {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    table.enterprise-table td {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-muted);
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    table.enterprise-table tr:hover {
+      background: #FAFAFD;
+    }
+
+    /* Switch Component */
+    .switch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-muted);
+      margin-bottom: 10px;
+    }
+
+    .switch-label-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 12px;
+    }
+
+    .switch-label-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .switch-label-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .switch-control {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch-control input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--border);
+      transition: .2s;
+      border-radius: 24px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .switch-slider {
+      background-color: var(--berry-60);
+    }
+
+    input:checked + .switch-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Two Column Form Layout */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    .content-box-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .content-box-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .input-text {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text-main);
+      outline: none;
+      transition: border var(--transition-fast);
+    }
+
+    .input-text:focus {
+      border-color: var(--berry-60);
+      background: var(--surface);
+    }
+
+    /* Thermal Label Box */
+    .thermal-shipping-box {
+      border: 2px dashed #94A3B8;
+      background: white;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      color: #0F172A;
+    }
+
+    .thermal-top-header {
+      border-bottom: 2px solid #0F172A;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .thermal-barcode-visual {
+      text-align: center;
+      padding: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 18px;
+      letter-spacing: 5px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      font-family: monospace;
+    }
+
+    /* Skincare Quiz Flow */
+    .quiz-3col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .quiz-step-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-step-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-muted);
+    }
+
+    .quiz-choice-card {
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all var(--transition-fast);
+    }
+
+    .quiz-choice-card:hover {
+      border-color: var(--berry-60);
+      background: var(--berry-10);
+    }
+
+    .quiz-choice-card.selected {
+      border-color: var(--berry-60);
+      background: var(--berry-10);
+      color: var(--berry-60);
+      font-weight: 700;
+    }
+
+    .routine-bundle-card {
+      padding: 12px 14px;
+      background: var(--emerald-10);
+      border: 1px solid var(--emerald-20);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Executive Bar -->
+  <header id="top-bar">
+    <div class="brand-id-block">
+      <div class="brand-icon">💄</div>
+      <span>پنل مدیریت جامع فروشگاه و CRM آرایشی</span>
+      <span class="brand-badge">ENTERPRISE CRM</span>
+    </div>
+
+    <nav class="global-nav-tabs">
+      <button class="global-tab-btn active" onclick="showScreen('screen-overview')">
+        📊 <span>داشبورد کلان</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-catalog')">
+        📦 <span>کاتالوگ و انبار</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-editor')">
+        ✏️ <span>ویرایشگر محصول</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-orders')">
+        🚚 <span>سفارشات و لجستیک</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-crm')">
+        👥 <span>مدیریت مشتریان و CRM</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-storefront')">
+        ⚙️ <span>شروط ۴۷گانه ویترین</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-quiz')">
+        🧪 <span>کوئیز روتین پوستی</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-campaigns')">
+        🏷️ <span>تخفیف‌ها و اقساط اسنپ‌پی</span>
+      </button>
+      <button class="global-tab-btn" onclick="showScreen('screen-design-tokens')">
+        🎨 <span>دیزاین سیستم</span>
+      </button>
+    </nav>
+
+    <div class="top-meta-right">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span class="pulse-dot"></span>
+        <span style="color: white; font-weight: 600;">فروشگاه آنلاین: فعال</span>
+      </div>
+      <a href="https://www.figma.com/design/IbGTV2C8zbKlSqYTWZgE1Q" target="_blank" style="color: var(--berry-30); text-decoration: none; font-weight: 700;">
+        باز کردن فایل در فیگما ↗
+      </a>
+    </div>
+  </header>
+
+  <div id="app-container">
+
+    <!-- 260px Persistent Sidebar on the Right -->
+    <aside id="main-sidebar">
+      <div class="sidebar-section-header">مدیریت فروش و انبارداری</div>
+      <ul class="sidebar-nav-list">
+        <li class="sidebar-nav-item active" id="menu-overview">
+          <a onclick="showScreen('screen-overview')">
+            <span>داشبورد کلان و فروش</span>
+            <span class="sidebar-pill">زنده</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-catalog">
+          <a onclick="showScreen('screen-catalog')">
+            <span>محصولات و کاتالوگ</span>
+            <span class="sidebar-pill">۲۸ کالا</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-editor">
+          <a onclick="showScreen('screen-editor')">
+            <span>افزودن و ویرایش کالا</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-orders">
+          <a onclick="showScreen('screen-orders')">
+            <span>سفارشات و لجستیک</span>
+            <span class="sidebar-pill" style="background: var(--berry-60);">۴ جدید</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-header">مشتریان و بازاریابی هوشمند</div>
+      <ul class="sidebar-nav-list">
+        <li class="sidebar-nav-item" id="menu-crm">
+          <a onclick="showScreen('screen-crm')">
+            <span>مشتریان و پروفایل پوستی</span>
+            <span class="sidebar-pill">CRM</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-quiz">
+          <a onclick="showScreen('screen-quiz')">
+            <span>آزمون روتین پوستی</span>
+            <span class="sidebar-pill" style="background: var(--emerald-80);">۶۴.۲٪</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-campaigns">
+          <a onclick="showScreen('screen-campaigns')">
+            <span>جشنواره‌ها و اقساط اسنپ‌پی</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-section-header">ویترین و سیستم دیزاین</div>
+      <ul class="sidebar-nav-list">
+        <li class="sidebar-nav-item" id="menu-storefront">
+          <a onclick="showScreen('screen-storefront')">
+            <span>شروط ۴۷گانه ویترین</span>
+            <span class="sidebar-pill" style="background: var(--berry-60);">۴۷ شرط</span>
+          </a>
+        </li>
+        <li class="sidebar-nav-item" id="menu-design-tokens">
+          <a onclick="showScreen('screen-design-tokens')">
+            <span>توکن‌ها و دیزاین سیستم</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-user-block">
+        <div class="user-avatar-circle">ع‌م</div>
+        <div>
+          <div style="font-size: 11px; font-weight: 700; color: white;">عطا محمدی</div>
+          <div style="font-size: 9px; color: var(--text-light); margin-top: 1px;">مدیر ارشد کاتالوگ و سیستم</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="main-workspace">
+
+      <!-- ================================================================= -->
+      <!-- 1. DASHBOARD OVERVIEW & EXECUTIVE METRICS -->
+      <!-- ================================================================= -->
+      <section id="screen-overview" class="workspace-screen active">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">خانه > داشبورد مدیریتی</span>
+            <h1 class="screen-main-title">داشبورد کلان اجرایی، عملکرد فروش و هشدارهای انبار</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">خروجی گزارش روزانه</button>
+            <button class="btn btn-primary" onclick="showScreen('screen-editor')">+ افزودن کالا به کاتالوگ</button>
+          </div>
+        </div>
+
+        <div class="kpi-row-4">
+          <div class="kpi-box">
+            <span class="kpi-box-title">فروش ناخالص امروز</span>
+            <span class="kpi-box-value">۴۸,۵۰۰,۰۰۰ تومان</span>
+            <span class="kpi-box-delta" style="background: var(--emerald-10); color: var(--emerald-80);">+۱۸.۴٪ نسبت به دیروز</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">سهم فروش اقساطی اسنپ‌پی</span>
+            <span class="kpi-box-value">۳۲,۱۰۰,۰۰۰ تومان</span>
+            <span class="kpi-box-delta" style="background: var(--blue-tint); color: var(--blue);">۶۶.۲٪ کل سفارشات امروز</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">هشدارهای کسری بحرانی انبار</span>
+            <span class="kpi-box-value">۷ قلم کالا</span>
+            <span class="kpi-box-delta" style="background: var(--amber-tint); color: var(--amber);">نیازمند ثبت سفارش فوری</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">آزمون‌های تکمیل‌شده روتین</span>
+            <span class="kpi-box-value">۱۸۲ تکمیل</span>
+            <span class="kpi-box-delta" style="background: var(--emerald-10); color: var(--emerald-80);">نرخ تبدیل خرید: ۶۴.۲٪</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+          <div class="content-box-card">
+            <div class="content-box-title">سفارشات جدید نیازمند اقدام فوری انبارداری</div>
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>شماره</th>
+                  <th>مشتری</th>
+                  <th>حامل پستی</th>
+                  <th>مبلغ</th>
+                  <th>اقدام</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>#ORD-9821</strong></td>
+                  <td>سارا احمدی (پوست مختلط)</td>
+                  <td><span class="badge badge-blue">پست پیشتاز</span></td>
+                  <td>۱,۴۲۰,۰۰۰ تومان</td>
+                  <td><button class="btn btn-primary btn-sm" onclick="showScreen('screen-orders')">صدور لیبل پستی</button></td>
+                </tr>
+                <tr>
+                  <td><strong>#ORD-9820</strong></td>
+                  <td>مریم رضایی</td>
+                  <td><span class="badge" style="background: var(--amber-tint); color: var(--amber);">تیپاکس</span></td>
+                  <td>۸۹۰,۰۰۰ تومان</td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="showScreen('screen-orders')">بررسی کالا</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="content-box-card">
+            <div class="content-box-title">سهم فروش به تفکیک دسته‌بندی</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 11px;">
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                  <span>مراقبت پوست و سرم‌ها</span>
+                  <strong>۴۴٪ (۲۱,۳۴۰,۰۰۰ تومان)</strong>
+                </div>
+                <div style="height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden;">
+                  <div style="width: 44%; height: 100%; background: var(--berry-60);"></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                  <span>کرم پودر و فونداسیون مات</span>
+                  <strong>۳۲٪ (۱۵,۵۲۰,۰۰۰ تومان)</strong>
+                </div>
+                <div style="height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden;">
+                  <div style="width: 32%; height: 100%; background: var(--emerald-80);"></div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                  <span>ضد آفتاب و محافظت پوست</span>
+                  <strong>۲۴٪ (۱۱,۶۴۰,۰۰۰ تومان)</strong>
+                </div>
+                <div style="height: 6px; background: #E2E8F0; border-radius: 3px; overflow: hidden;">
+                  <div style="width: 24%; height: 100%; background: var(--blue);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 2. PRODUCTS CATALOG & FACETED FILTERS -->
+      <!-- ================================================================= -->
+      <section id="screen-catalog" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">کاتالوگ > لیست محصولات</span>
+            <h1 class="screen-main-title">کاتالوگ جامع کالاها و مدیریت موجودی چندبعدی</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">خروجی اکسل انبار</button>
+            <button class="btn btn-primary" onclick="showScreen('screen-editor')">+ افزودن محصول جدید</button>
+          </div>
+        </div>
+
+        <div class="filter-panel">
+          <div class="filter-controls-group">
+            <div class="search-box">
+              <span>🔍</span>
+              <input type="text" placeholder="جستجوی عنوان، بارکد GTIN یا شناسه SKU...">
+            </div>
+            <select class="select-dropdown">
+              <option>دسته‌بندی: همه (مراقبت پوست، آرایش صورت...)</option>
+              <option>مراقبت پوست</option>
+              <option>فونداسیون و کرم‌پودر</option>
+              <option>ضد آفتاب</option>
+            </select>
+            <select class="select-dropdown">
+              <option>برند: همه برندها</option>
+              <option>L'Oréal Paris</option>
+              <option>The Ordinary</option>
+              <option>CeraVe</option>
+              <option>ISDIN</option>
+            </select>
+            <select class="select-dropdown">
+              <option>وضعیت: موجودها و هشدارهای انبار</option>
+              <option>موجود در انبار</option>
+              <option>کمبود انبار (محدود)</option>
+              <option>اتمام موجودی</option>
+            </select>
+          </div>
+          <button class="btn btn-secondary btn-sm">بازنشانی فیلترها</button>
+        </div>
+
+        <div class="table-card">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th style="width: 440px;">تصویر، عنوان فارسی/انگلیسی، برند و کد SKU</th>
+                <th style="width: 170px;">قیمت پایه و اقساط</th>
+                <th style="width: 150px;">موجودی و بچ‌کد</th>
+                <th style="width: 160px;">وضعیت انبار</th>
+                <th style="width: 120px; text-align: left;">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="product-col">
+                    <div class="product-swatch" style="background: #F5D6B8; border-color: #D6A982;">🎨</div>
+                    <div>
+                      <div class="product-meta-title">کرم پودر مات ۲۴ ساعته اینفائیبل ۳۰ml</div>
+                      <div class="product-meta-sub">L'Oréal Paris • SKU: LOR-INF-110 • بارکد: 6902395648123</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-tag">۷۴۰,۰۰۰ تومان</div>
+                  <div class="price-sub">قسطی: ۱۸۵,۰۰۰ × ۴ ماه</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700;">۶۴ عدد در انبار</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">بچ: EXP 2026/08</div>
+                </td>
+                <td>
+                  <span class="badge badge-instock"><span class="badge-dot"></span>موجود در انبار</span>
+                </td>
+                <td style="text-align: left;">
+                  <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-editor')">ویرایش</button>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-col">
+                    <div class="product-swatch" style="background: #EFF6FF; border-color: #BFDBFE;">💧</div>
+                    <div>
+                      <div class="product-meta-title">سرم ضد جوش نیاسینامید ۱۰٪ + زینک ۱٪ اوردینری</div>
+                      <div class="product-meta-sub">The Ordinary • SKU: ORD-NIA-030 • قطره‌چکانی ۳۰ml</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-tag">۶۸۰,۰۰۰ تومان</div>
+                  <div class="price-sub">قسطی: ۱۷۰,۰۰۰ × ۴ ماه</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700;">۱۲ عدد در انبار</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">بچ: EXP 2026/11</div>
+                </td>
+                <td>
+                  <span class="badge badge-instock"><span class="badge-dot"></span>موجود در انبار</span>
+                </td>
+                <td style="text-align: left;">
+                  <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-editor')">ویرایش</button>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-col">
+                    <div class="product-swatch" style="background: #F0FFF8; border-color: #BBF7D0;">🌿</div>
+                    <div>
+                      <div class="product-meta-title">کرم مرطوب‌کننده کاسه‌ای ۲۵۰g سراوی</div>
+                      <div class="product-meta-sub">CeraVe • SKU: CRV-MOI-250 • مناسب پوست خشک و نرمال</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-tag">۹۲۰,۰۰۰ تومان</div>
+                  <div class="price-sub">قسطی: ۲۳۰,۰۰۰ × ۴ ماه</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700; color: var(--amber);">۳ عدد در انبار (محدود)</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">بچ: EXP 2027/01</div>
+                </td>
+                <td>
+                  <span class="badge badge-lowstock"><span class="badge-dot"></span>کسری بحرانی</span>
+                </td>
+                <td style="text-align: left;">
+                  <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-editor')">ویرایش</button>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-col">
+                    <div class="product-swatch" style="background: #FFF0F7; border-color: #FFAFD6;">💄</div>
+                    <div>
+                      <div class="product-meta-title">رژ لب مات مخملی شماره ۴۲۰ میبلین</div>
+                      <div class="product-meta-sub">Maybelline New York • SKU: MAY-LIP-420 • روبی رد مخملی</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-tag">۴۳۰,۰۰۰ تومان</div>
+                  <div class="price-sub">قسطی: ۱۰۷,۵۰۰ × ۴ ماه</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700; color: var(--red);">۰ عدد در انبار</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">اتمام موجودی</div>
+                </td>
+                <td>
+                  <span class="badge badge-outofstock"><span class="badge-dot"></span>اتمام موجودی</span>
+                </td>
+                <td style="text-align: left;">
+                  <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-editor')">ویرایش</button>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <div class="product-col">
+                    <div class="product-swatch" style="background: #FEF3C7; border-color: #FDE68A;">☀️</div>
+                    <div>
+                      <div class="product-meta-title">ضد آفتاب بدون چربی فیوژن واتر SPF 50 ایزدین</div>
+                      <div class="product-meta-sub">ISDIN Fusion Water • SKU: ISD-FUS-050 • فاقد چربی ۵۰ml</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-tag">۱,۱۵۰,۰۰۰ تومان</div>
+                  <div class="price-sub">قسطی: ۲۸۷,۵۰۰ × ۴ ماه</div>
+                </td>
+                <td>
+                  <div style="font-weight: 700;">۲۸ عدد در انبار</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">بچ: EXP 2026/09</div>
+                </td>
+                <td>
+                  <span class="badge badge-instock"><span class="badge-dot"></span>موجود در انبار</span>
+                </td>
+                <td style="text-align: left;">
+                  <button class="btn btn-secondary btn-sm" onclick="showScreen('screen-editor')">ویرایش</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 3. PRODUCT & VARIANT EDITOR -->
+      <!-- ================================================================= -->
+      <section id="screen-editor" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">کاتالوگ > محصولات > ویرایش کالا</span>
+            <h1 class="screen-main-title">کرم پودر مات ۲۴ ساعته اینفائیبل لورال پاریس ۳۰ml</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary" onclick="showScreen('screen-catalog')">انصراف و بازگشت</button>
+            <button class="btn btn-primary">ذخیره تغییرات محصول</button>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <!-- Left Contextual Sidebar -->
+          <div>
+            <div class="content-box-card">
+              <div class="content-box-title">وضعیت انتشار در فروشگاه</div>
+              <div class="input-group">
+                <label class="input-label">وضعیت نمایش</label>
+                <select class="input-text">
+                  <option>منتشر شده در فروشگاه (عمومی)</option>
+                  <option>پیش‌نویس انبارداری</option>
+                  <option>مخفی</option>
+                </select>
+              </div>
+
+              <div class="switch-item" style="padding: 8px 12px;">
+                <div class="switch-label-col">
+                  <span class="switch-label-title">کالای شگفت‌انگیز صفحه اصلی</span>
+                </div>
+                <label class="switch-control" style="transform: scale(0.85);"><input type="checkbox" checked><span class="switch-slider"></span></label>
+              </div>
+
+              <div class="switch-item" style="padding: 8px 12px;">
+                <div class="switch-label-col">
+                  <span class="switch-label-title">تضمین هولوگرام اصالت</span>
+                </div>
+                <label class="switch-control" style="transform: scale(0.85);"><input type="checkbox" checked><span class="switch-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="content-box-card">
+              <div class="content-box-title">برند، دسته‌بندی و مبدا</div>
+              <div class="input-group">
+                <label class="input-label">برند کالا</label>
+                <input type="text" class="input-text" value="L'Oréal Paris (فرانسه)">
+              </div>
+              <div class="input-group">
+                <label class="input-label">دسته‌بندی اصلی</label>
+                <input type="text" class="input-text" value="آرایش صورت > کرم پودر و فونداسیون">
+              </div>
+            </div>
+
+            <div class="content-box-card" style="background: var(--emerald-10); border-color: var(--emerald-20);">
+              <div class="content-box-title" style="color: var(--emerald-80); border-color: var(--emerald-20);">اتصال به آزمون روتین پوستی</div>
+              <p style="font-size: 11px; color: var(--text-main); line-height: 1.6; margin-bottom: 10px;">
+                این کالا در مرحله ۳ کوئیز روتین پوستی (پوشش و یکدست‌کننده) برای پوست‌های چرب و مختلط به عنوان پکیج پیشنهادی فعال است.
+              </p>
+              <a href="javascript:void(0)" onclick="showScreen('screen-quiz')" style="font-size: 11px; font-weight: 700; color: var(--emerald-80); text-decoration: none;">ویرایش قوانین درخت تصمیم کوئیز ←</a>
+            </div>
+
+            <div class="content-box-card" style="background: var(--blue-tint); border-color: #BFDBFE;">
+              <div class="content-box-title" style="color: var(--blue); border-color: #BFDBFE;">خرید اقساطی ۴ ماهه اسنپ‌پی</div>
+              <div style="font-size: 11px; line-height: 1.6;">
+                <div>قیمت کل: <strong>۷۴۰,۰۰۰ تومان</strong></div>
+                <div>پیش‌پرداخت امروز: <strong>۱۸۵,۰۰۰ تومان</strong></div>
+                <div>۳ قسط ماهانه بعدی: <strong>۱۸۵,۰۰۰ تومان</strong> بدون کارمزد</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Main Form Column -->
+          <div>
+            <div class="content-box-card">
+              <div class="content-box-title">اطلاعات پایه و ماشین حالت (کنترل شروط کامنت‌های ۱۵ و ۱۹)</div>
+
+              <div class="switch-item" style="background: var(--berry-10); border-color: var(--berry-30); margin-bottom: 16px;">
+                <div class="switch-label-col">
+                  <span class="switch-label-title" style="color: var(--berry-60);">کالای متغیر آرایشی (دارای شیدهای رنگی و حجم‌های مختلف)</span>
+                  <span class="switch-desc">کامنت ۱۵: دکمه خرید در فرانت تا زمان انتخاب شید روی «انتخاب گزینه‌ها» قفل بماند.</span>
+                </div>
+                <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label">عنوان فارسی محصول *</label>
+                <input type="text" class="input-text" value="کرم پودر مات ۲۴ ساعته اینفائیبل لورال ۳۰ml">
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="input-group">
+                  <label class="input-label">نام انگلیسی (Latin Name)</label>
+                  <input type="text" class="input-text" value="L'Oréal Paris Infallible 24H Matte Foundation">
+                </div>
+                <div class="input-group">
+                  <label class="input-label">نامک یکتا (Slug URL)</label>
+                  <input type="text" class="input-text" value="loreal-infallible-24h-matte-foundation">
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label class="input-label">توضیحات کوتاه معرفی در صفحه کالا</label>
+                <textarea class="input-text" rows="3">پوشش‌دهی کامل با فینیش مات طبیعی، کنترل ترشح سبوم پوست تا ۲۴ ساعت، مقاوم در برابر تعریق و گرما، بافت سبک فاقد چربی.</textarea>
+              </div>
+            </div>
+
+            <!-- Cosmetic Shade Matrix -->
+            <div class="content-box-card">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                <div class="content-box-title" style="margin: 0; border: none; padding: 0;">ماتریس تنوع و شیدهای رنگی (Cosmetic Shade Matrix)</div>
+                <button class="btn btn-primary btn-sm">+ افزودن شید جدید</button>
+              </div>
+
+              <div class="table-card">
+                <table class="enterprise-table">
+                  <thead>
+                    <tr>
+                      <th>شید و رنگ</th>
+                      <th>آندرتون</th>
+                      <th>قیمت</th>
+                      <th>موجودی</th>
+                      <th>وضعیت</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <div style="width: 22px; height: 22px; border-radius: 50%; background: #F5D6B8; border: 1px solid #D6A982;"></div>
+                          <strong>#110 Rose Ivory (عاجی رز)</strong>
+                        </div>
+                      </td>
+                      <td>سرد (Cool)</td>
+                      <td>۷۴۰,۰۰۰ تومان</td>
+                      <td>۴۵ عدد</td>
+                      <td><span class="badge badge-instock"><span class="badge-dot"></span>موجود</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <div style="width: 22px; height: 22px; border-radius: 50%; background: #E8C4A2; border: 1px solid #D6A982;"></div>
+                          <strong>#125 Natural Beige (بژ طبیعی)</strong>
+                        </div>
+                      </td>
+                      <td>طبیعی (Neutral)</td>
+                      <td>۷۴۰,۰۰۰ تومان</td>
+                      <td>۱۸ عدد</td>
+                      <td><span class="badge badge-instock"><span class="badge-dot"></span>موجود</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <div style="width: 22px; height: 22px; border-radius: 50%; background: #D6A982; border: 1px solid #C4936B;"></div>
+                          <strong>#140 Golden Beige (بژ طلایی)</strong>
+                        </div>
+                      </td>
+                      <td>گرم (Warm)</td>
+                      <td>۷۴۰,۰۰۰ تومان</td>
+                      <td>۳ عدد</td>
+                      <td><span class="badge badge-lowstock"><span class="badge-dot"></span>محدود</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                          <div style="width: 22px; height: 22px; border-radius: 50%; background: #C4936B; border: 1px solid #9E6138;"></div>
+                          <strong>#200 Warm Sand (شنی تیره)</strong>
+                        </div>
+                      </td>
+                      <td>گرم (Warm)</td>
+                      <td>۷۴۰,۰۰۰ تومان</td>
+                      <td>۰ عدد</td>
+                      <td><span class="badge badge-outofstock"><span class="badge-dot"></span>اتمام</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- INCI Ingredients -->
+            <div class="content-box-card">
+              <div class="content-box-title">فرمولاسیون و استانداردهای INCI</div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+                <span class="badge" style="background: var(--berry-10); color: var(--berry-60);">نیاسینامید ۴٪ (ضد التهاب)</span>
+                <span class="badge" style="background: var(--emerald-10); color: var(--emerald-80);">سالیسیلیک اسید ۰.۵٪ (ضد آکنه)</span>
+                <span class="badge" style="background: var(--blue-tint); color: var(--blue);">ویتامین E (آنتی‌اکسیدان)</span>
+                <span class="badge" style="background: #F1F5F9; color: var(--text-main);">هیالورونیک اسید (آبرسان)</span>
+              </div>
+              <div class="input-group">
+                <label class="input-label">ترکیبات استاندارد INCI</label>
+                <div style="background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 6px; font-size: 10px; color: var(--text-muted); font-family: monospace; line-height: 1.6; direction: ltr; text-align: left;">
+                  AQUA / WATER, DIMETHICONE, ISODODECANE, ALCOHOL DENAT., TITANIUM DIOXIDE, PERLITE, NYLON-12, TOCOPHEROL, SODIUM HYALURONATE, SILICA
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 4. ORDERS & LOGISTICS PIPELINE -->
+      <!-- ================================================================= -->
+      <section id="screen-orders" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">سفارش‌ها > لجستیک و انبارداری</span>
+            <h1 class="screen-main-title">خط پردازش سفارشات، انبارداری و لجستیک مرسولات</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">به‌روزرسانی کد رهگیری</button>
+            <button class="btn btn-primary">🖨️ چاپ دسته‌ای برچسب‌ها</button>
+          </div>
+        </div>
+
+        <div class="grid-2col" style="grid-template-columns: 420px 1fr;">
+          <!-- Left: Thermal Shipping Label Station -->
+          <div>
+            <div class="content-box-card">
+              <div class="content-box-title">ایستگاه چاپ لیبل حرارتی پستی (۱۰×۱۵cm)</div>
+
+              <div class="thermal-shipping-box">
+                <div class="thermal-top-header">
+                  <div>جمهوری اسلامی ایران • شرکت ملی پست</div>
+                  <div style="font-size: 10px; font-weight: 500; margin-top: 2px;">سفارش تجارت الکترونیک آرایشی #ORD-9821</div>
+                </div>
+
+                <div class="thermal-barcode-visual">
+                  |||| ||||| || |||||| ||||
+                  <div style="font-size: 11px; letter-spacing: 2px; margin-top: 4px;">349810293847120</div>
+                </div>
+
+                <div style="font-size: 11px; line-height: 1.6; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 8px;">
+                  <div><strong>گیرنده:</strong> سارا احمدی (۰۹۱۲۳۴۵۶۷۸۹)</div>
+                  <div><strong>آدرس:</strong> تهران، سعادت‌آباد، سرو غربی، پلاک ۱۲، واحد ۴</div>
+                  <div><strong>کد پستی:</strong> ۱۹۹۸۷۱۲۳۴۵ | <strong>روش ارسال:</strong> پست پیشتاز</div>
+                </div>
+
+                <div style="font-size: 11px; line-height: 1.5;">
+                  <div><strong>اقلام بسته:</strong></div>
+                  <div>• کرم پودر اینفائیبل مات لورال #۱۱۰ × ۱</div>
+                  <div>• سرم نیاسینامید ۱۰٪ اوردینری × ۱</div>
+                  <div>• پد آرایشی اسفنجی بیوتی‌بلندر × ۱</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <button class="btn btn-primary" style="justify-content: center;">🖨️ چاپ فوری برچسب حرارتی (۱۰×۱۵cm)</button>
+                <button class="btn btn-secondary" style="justify-content: center;">ارسال پیامک کد رهگیری به خریدار</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Orders Queue -->
+          <div>
+            <div class="content-box-card">
+              <div class="content-box-title">صف سفارش‌های نیازمند پردازش انبارداری</div>
+
+              <div class="table-card">
+                <table class="enterprise-table">
+                  <thead>
+                    <tr>
+                      <th>شماره و مشتری</th>
+                      <th>مقصد و حامل</th>
+                      <th>اقلام سفارش</th>
+                      <th>مبلغ کل</th>
+                      <th>وضعیت</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr style="background: var(--berry-10);">
+                      <td>
+                        <strong>#ORD-9821</strong>
+                        <div style="font-size: 10px; color: var(--text-muted);">سارا احمدی (مشتری VIP)</div>
+                      </td>
+                      <td>
+                        <div>تهران، سعادت‌آباد</div>
+                        <span class="badge badge-blue" style="padding: 2px 6px;">📦 پست پیشتاز</span>
+                      </td>
+                      <td>۳ قلم کالا (کرم‌پودر + سرم)</td>
+                      <td><strong>۱,۴۲۰,۰۰۰ تومان</strong></td>
+                      <td><span class="badge badge-processing"><span class="badge-dot"></span>در حال بسته‌بندی</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>#ORD-9820</strong>
+                        <div style="font-size: 10px; color: var(--text-muted);">مریم رضایی</div>
+                      </td>
+                      <td>
+                        <div>اصفهان، چهارباغ</div>
+                        <span class="badge" style="background: var(--amber-tint); color: var(--amber); padding: 2px 6px;">⚡ تیپاکس</span>
+                      </td>
+                      <td>۱ قلم کالا (سراوی ۲۵۰g)</td>
+                      <td><strong>۸۹۰,۰۰۰ تومان</strong></td>
+                      <td><span class="badge badge-lowstock"><span class="badge-dot"></span>آماده تحویل</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>#ORD-9819</strong>
+                        <div style="font-size: 10px; color: var(--text-muted);">زهرا حسینی</div>
+                      </td>
+                      <td>
+                        <div>مشهد، احمدآباد</div>
+                        <span class="badge badge-blue" style="padding: 2px 6px;">📦 پست پیشتاز</span>
+                      </td>
+                      <td>۴ قلم کالا (ایزدین و میبلین)</td>
+                      <td><strong>۲,۳۱۰,۰۰۰ تومان</strong></td>
+                      <td><span class="badge badge-instock"><span class="badge-dot"></span>تحویل پست شد</span></td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <strong>#ORD-9818</strong>
+                        <div style="font-size: 10px; color: var(--text-muted);">نیلوفر کریمی</div>
+                      </td>
+                      <td>
+                        <div>شیراز، بلوار زند</div>
+                        <span class="badge badge-instock" style="padding: 2px 6px;">🛵 اسنپ‌باکس شهری</span>
+                      </td>
+                      <td>۲ قلم کالا (رژ لب مخملی)</td>
+                      <td><strong>۷۸۰,۰۰۰ تومان</strong></td>
+                      <td><span class="badge badge-processing"><span class="badge-dot"></span>تخصیص پیک</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 5. CRM & SKIN PROFILE MANAGEMENT -->
+      <!-- ================================================================= -->
+      <section id="screen-crm" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">مشتریان > سیستم مدیریت ارتباط با مشتری (CRM)</span>
+            <h1 class="screen-main-title">پروفایل‌های پوستی مشتریان و تحلیل ارزش چرخه عمر (CLV)</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">ارسال پیامک گروهی یادآوری روتین</button>
+            <button class="btn btn-primary">+ ثبت دستی پرونده مشتری</button>
+          </div>
+        </div>
+
+        <div class="kpi-row-4">
+          <div class="kpi-box">
+            <span class="kpi-box-title">مشتریان ثبت‌شده فعال</span>
+            <span class="kpi-box-value">۴,۲۸۰ نفر</span>
+            <span class="kpi-box-delta" style="background: var(--emerald-10); color: var(--emerald-80);">+۱۴۰ مشتری جدید در این ماه</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">میانگین ارزش چرخه عمر (CLV)</span>
+            <span class="kpi-box-value">۱,۸۵۰,۰۰۰ تومان</span>
+            <span class="kpi-box-delta" style="background: var(--blue-tint); color: var(--blue);">خرید مجدد هر ۴۵ روز یکبار</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">پروفایل‌های دارای پرونده پوستی</span>
+            <span class="kpi-box-value">۳,۱۲۰ پرونده</span>
+            <span class="kpi-box-delta" style="background: var(--emerald-10); color: var(--emerald-80);">۷۲.۸٪ کل پایگاه داده</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-box-title">اعتبار اقساطی فعال اسنپ‌پی</span>
+            <span class="kpi-box-value">۸۹۰ خریدار</span>
+            <span class="kpi-box-delta" style="background: var(--berry-10); color: var(--berry-60);">نرخ نکول صفر درصد</span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>نام مشتری و تماس</th>
+                <th>تیپ پوستی و دغدغه‌های ثبت‌شده</th>
+                <th>محصولات پیشنهادی روتین</th>
+                <th>مجموع خرید (CLV)</th>
+                <th>تعداد سفارشات</th>
+                <th>وضعیت باشگاه مشتریان</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>سارا احمدی</strong>
+                  <div style="font-size: 10px; color: var(--text-muted);">۰۹۱۲۳۴۵۶۷۸۹ • تهران</div>
+                </td>
+                <td>
+                  <span class="badge" style="background: var(--berry-10); color: var(--berry-60);">پوست مختلط</span>
+                  <span class="badge" style="background: var(--amber-tint); color: var(--amber);">مستعد لک و جوش</span>
+                </td>
+                <td>کرم پودر مات لورال #۱۱۰ + سرم نیاسینامید</td>
+                <td><strong>۴,۴۵۰,۰۰۰ تومان</strong></td>
+                <td>۶ سفارش</td>
+                <td><span class="badge" style="background: var(--emerald-10); color: var(--emerald-80);">سطح طلایی VIP</span></td>
+              </tr>
+
+              <tr>
+                <td>
+                  <strong>مریم رضایی</strong>
+                  <div style="font-size: 10px; color: var(--text-muted);">۰۹۱۳۲۲۲۳۳۴۴ • اصفهان</div>
+                </td>
+                <td>
+                  <span class="badge" style="background: #F1F5F9; color: var(--text-main);">پوست خشک و حساس</span>
+                  <span class="badge" style="background: var(--red-tint); color: var(--red);">دهیدراتگی شدید</span>
+                </td>
+                <td>کرم مرطوب‌کننده کاسه‌ای سراوی ۲۵۰g</td>
+                <td><strong>۱,۸۹۰,۰۰۰ تومان</strong></td>
+                <td>۲ سفارش</td>
+                <td><span class="badge badge-blue">سطح نقره‌ای</span></td>
+              </tr>
+
+              <tr>
+                <td>
+                  <strong>زهرا حسینی</strong>
+                  <div style="font-size: 10px; color: var(--text-muted);">۰۹۱۵۳۳۳۴۴۵۵ • مشهد</div>
+                </td>
+                <td>
+                  <span class="badge" style="background: var(--emerald-10); color: var(--emerald-80);">پوست چرب</span>
+                  <span class="badge" style="background: var(--amber-tint); color: var(--amber);">منافذ باز و براقی</span>
+                </td>
+                <td>ضد آفتاب فیوژن واتر SPF 50 ایزدین</td>
+                <td><strong>۲,۳۱۰,۰۰۰ تومان</strong></td>
+                <td>۳ سفارش</td>
+                <td><span class="badge badge-blue">سطح نقره‌ای</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 6. STOREFRONT RULES & THE 47 COMMENTS CMS -->
+      <!-- ================================================================= -->
+      <section id="screen-storefront" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">ویترین > قوانین ۴۷گانه فرانت‌اند</span>
+            <h1 class="screen-main-title">مرکز کنترل تعاملات فرانت و شروط ۴۷ کامنت فیگما</h1>
+          </div>
+          <div class="header-actions-group">
+            <span class="badge badge-instock">۴۷ از ۴۷ شرط فعال</span>
+            <button class="btn btn-primary">همگام‌سازی با تم فرانت</button>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div class="content-box-card">
+            <div class="content-box-title">۱. مدیریت دسته‌بندی‌ها و مگامنو (کامنت‌های ۱۱، ۱۲، ۱۳، ۲۲، ۲۹، ۳۶)</div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">مخفی‌سازی خودکار دسته‌های فاقد موجودی در منو (کامنت ۲۹)</span>
+                <span class="switch-desc">اگر تمامی کالاهای یک دسته‌بندی ناموجود شوند، آن دسته در مگامنو نمایش داده نشود.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">دراور تمام‌صفحه راست برای منوی دسته‌ها در موبایل (کامنت ۱۲)</span>
+                <span class="switch-desc">باز شدن نرم کشویی از سمت راست با پس‌زمینه نیمه‌شفاف و بدون اسکرول افقی.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">نمایش بج شمارنده تعداد کالاهای موجود در هر دسته (کامنت ۳۶)</span>
+                <span class="switch-desc">شمارش لحظه‌ای کالاهای دارای انبار فعال در کنار نام دسته در مگامنو.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="content-box-card">
+            <div class="content-box-title">۲. بنر Hero و المان‌های چندرسانه‌ای (کامنت‌های ۸، ۳۳، ۴۳، ۴۵، ۴۶)</div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">ویدئوی لوپ بی‌پایان در پس‌زمینه هدر اصلی سایت (کامنت ۳۳)</span>
+                <span class="switch-desc">پخش بی‌صدا در پس‌زمینه با بارگذاری Lazy برای حفظ سرعت صفحه اول.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">نشان چرخان اصالت برند با سرعت انیمیشن ۲۰s (کامنت ۸)</span>
+                <span class="switch-desc">چرخش ملایم مداوم ۳۶۰ درجه نشان اورجینال در گوشه هدر.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">دسته‌بندی سه‌گانه بنرهای فستیوال با لینک مستقیم (کامنت ۴۳)</span>
+                <span class="switch-desc">تقسیم بنر اصلی به ۳ اسلاید تعاملی با انتقال روان CSS.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="content-box-card">
+            <div class="content-box-title">۳. فیلترهای شیشه‌ای و چسبان (کامنت‌های ۷، ۲۰، ۲۱، ۲۳، ۲۷، ۲۸، ۴۰، ۴۴)</div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">نوار فیلتر چسبان با بلور شیشه‌ای ۱۲px (کامنت‌های ۷ و ۴۴)</span>
+                <span class="switch-desc">تثبیت نوار در بالای مرورگر هنگام اسکرول با افکت مدرن Glassmorphism.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">قفل اسکرول صفحه زمینه هنگام باز شدن دراور فیلتر در موبایل (کامنت ۲۸)</span>
+                <span class="switch-desc">جلوگیری از اسکرول خوردن ناخواسته صفحه زیرین در گوشی‌ها.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="content-box-card">
+            <div class="content-box-title">۴. سبد خرید AJAX و پیام‌های موقت (کامنت‌های ۱۴، ۱۶، ۴۷)</div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">پیام موقت Toast افزودن به سبد با بسته شدن ۴ ثانیه‌ای (کامنت ۴۷)</span>
+                <span class="switch-desc">اعلان موفقیت سبز در پایین سمت راست بدون رفرش صفحه با تایمر خودکار.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+            <div class="switch-item">
+              <div class="switch-label-col">
+                <span class="switch-label-title">محاسبه مجدد زنده قیمت اقساط ۴ ماهه اسنپ‌پی در سبد خرید (کامنت ۱۴)</span>
+                <span class="switch-desc">به‌روزرسانی فوری مبالغ ۴ قسط هنگام تغییر تعداد یا اعمال کد تخفیف.</span>
+              </div>
+              <label class="switch-control"><input type="checkbox" checked><span class="switch-slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 7. SKINCARE QUIZ BUILDER -->
+      <!-- ================================================================= -->
+      <section id="screen-quiz" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">بازاریابی > آزمون روتین پوستی هوشمند</span>
+            <h1 class="screen-main-title">طراحی درخت تصمیم و پکیج‌های پیشنهادی روتین پوستی</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">پیش‌نمایش تعاملی کوئیز در فرانت</button>
+            <button class="btn btn-primary">+ افزودن شاخه منطقی جدید</button>
+          </div>
+        </div>
+
+        <div class="quiz-3col-grid">
+          <div class="quiz-step-panel">
+            <div class="quiz-step-title">گام ۱: تشخیص تیپ پوستی پایه</div>
+            <p style="font-size: 11px; color: var(--text-muted);">انتخاب تک‌گزینه‌ای توسط مراجعه‌کننده:</p>
+            <div class="quiz-choice-card">
+              <span>پوست چرب (Oily)</span>
+              <span>💧</span>
+            </div>
+            <div class="quiz-choice-card">
+              <span>پوست خشک (Dry)</span>
+              <span>🌾</span>
+            </div>
+            <div class="quiz-choice-card selected">
+              <span>پوست مختلط (Combination)</span>
+              <span>✓ انتخاب شاخه</span>
+            </div>
+            <div class="quiz-choice-card">
+              <span>پوست حساس و ملتهب (Sensitive)</span>
+              <span>🌸</span>
+            </div>
+          </div>
+
+          <div class="quiz-step-panel">
+            <div class="quiz-step-title">گام ۲: تعیین دغدغه‌های اصلی</div>
+            <p style="font-size: 11px; color: var(--text-muted);">انتخاب چندگزینه‌ای کاربر (حداکثر ۲ مورد):</p>
+            <div class="quiz-choice-card selected">
+              <span>جوش‌های فعال و آکنه سرسیاه</span>
+              <span>✓ انتخاب شاخه</span>
+            </div>
+            <div class="quiz-choice-card selected">
+              <span>لک و تیرگی جای جوش</span>
+              <span>✓ انتخاب شاخه</span>
+            </div>
+            <div class="quiz-choice-card">
+              <span>منافذ باز و ترشح بیش از حد چربی</span>
+              <span>⚪</span>
+            </div>
+            <div class="quiz-choice-card">
+              <span>دهیدراتگی با وجود چربی پوست</span>
+              <span>⚪</span>
+            </div>
+          </div>
+
+          <div class="quiz-step-panel" style="border-color: var(--emerald-80); background: #FAFDFB;">
+            <div class="quiz-step-title" style="color: var(--emerald-80);">گام ۳: پکیج روتین هوشمند و خرید ۱-کلیکه</div>
+            <p style="font-size: 11px; color: var(--text-muted);">نتیجه محاسبه‌شده برای تیپ مختلط + جوش و لک:</p>
+
+            <div class="routine-bundle-card">
+              <div style="font-weight: 700; color: var(--text-main);">۱. ژل شستشوی سالیسیلیک اسید سراوی</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">پاکسازی عمقی منافذ و کنترل چربی اضافی</div>
+            </div>
+
+            <div class="routine-bundle-card">
+              <div style="font-weight: 700; color: var(--text-main);">۲. سرم نیاسینامید ۱۰٪ + زینک اوردینری</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">مهار ترشح سبوم و روشن‌سازی لک‌های پوستی</div>
+            </div>
+
+            <div class="routine-bundle-card">
+              <div style="font-weight: 700; color: var(--text-main);">۳. ضد آفتاب فیوژن واتر SPF 50 ایزدین</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;">محافظت کامل بدون اثر چربی یا برق پوستی</div>
+            </div>
+
+            <div style="background: white; border: 1px solid var(--border); padding: 12px; border-radius: 6px; font-size: 11px; margin-top: 4px;">
+              <div style="display: flex; justify-content: space-between;">
+                <span>مجموع ۳ کالا:</span>
+                <span style="text-decoration: line-through; color: var(--text-muted);">۲,۶۵۰,۰۰۰ تومان</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; color: var(--emerald-80); font-weight: 700; margin-top: 2px;">
+                <span>تخفیف پکیج روتین (۱۰٪):</span>
+                <span>-۲۶۵,۰۰۰ تومان</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border-muted);">
+                <span>مبلغ نهایی پکیج:</span>
+                <span style="color: var(--berry-60);">۲,۳۸۵,۰۰۰ تومان</span>
+              </div>
+              <div style="font-size: 10px; color: var(--blue); margin-top: 4px;">
+                یا ۴ قسط ماهانه ۵۹۶,۲۵۰ تومانی اسنپ‌پی
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="justify-content: center; width: 100%; margin-top: 6px;">
+              🛍️ افزودن کل پکیج ۳ مرحله‌ای به سبد
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 8. PROMOTIONS & SNAPPAY CAMPAIGNS -->
+      <!-- ================================================================= -->
+      <section id="screen-campaigns" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">تخفیف‌ها > کمپین‌های فروش</span>
+            <h1 class="screen-main-title">مدیریت کدهای تخفیف، بنرهای جشنواره و اقساط ۴ ماهه اسنپ‌پی</h1>
+          </div>
+          <div class="header-actions-group">
+            <button class="btn btn-secondary">گزارش کارمزد اسنپ‌پی</button>
+            <button class="btn btn-primary">+ ایجاد کوپن تخفیف جدید</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="enterprise-table">
+            <thead>
+              <tr>
+                <th>کد تخفیف</th>
+                <th>نوع و درصد</th>
+                <th>شرایط و حداقل سبد</th>
+                <th>سقف تخفیف</th>
+                <th>تعداد استفاده</th>
+                <th>وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ROUTINE10</strong></td>
+                <td>تخفیف درصدی (۱۰٪)</td>
+                <td>مخصوص خرید پکیج کامل کوئیز روتین پوستی</td>
+                <td>۵۰۰,۰۰۰ تومان</td>
+                <td>۱۸۲ بار</td>
+                <td><span class="badge badge-instock"><span class="badge-dot"></span>فعال</span></td>
+              </tr>
+              <tr>
+                <td><strong>SNAPPAY50</strong></td>
+                <td>تخفیف ثابت (۵۰,۰۰۰ تومان)</td>
+                <td>مخصوص پرداخت با درگاه اقساطی ۴ ماهه اسنپ‌پی</td>
+                <td>۵۰,۰۰۰ تومان</td>
+                <td>۴۳۰ بار</td>
+                <td><span class="badge badge-instock"><span class="badge-dot"></span>فعال</span></td>
+              </tr>
+              <tr>
+                <td><strong>BEAUTYFEST</strong></td>
+                <td>تخفیف درصدی (۱۵٪)</td>
+                <td>جشنواره پایان فصل روی کلیه کرم‌پودرها و فونداسیون</td>
+                <td>۳۰۰,۰۰۰ تومان</td>
+                <td>۸۹۰ بار</td>
+                <td><span class="badge badge-outofstock"><span class="badge-dot"></span>منقضی شده</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 9. DESIGN SYSTEM & FOUNDATION TOKENS -->
+      <!-- ================================================================= -->
+      <section id="screen-design-tokens" class="workspace-screen">
+        <div class="screen-header-card">
+          <div class="breadcrumb-group">
+            <span class="breadcrumb-trail">سیستم دیزاین > استایل‌ها و توکن‌ها</span>
+            <h1 class="screen-main-title">سیستم دیزاین متمرکز و توکن‌های رسمی فیگما</h1>
+          </div>
+          <div class="header-actions-group">
+            <span class="badge badge-instock">۲۲ استایل رنگی متصل به Paint Styles</span>
+          </div>
+        </div>
+
+        <div class="content-box-card">
+          <div class="content-box-title">پالت رنگی برند (Brand Color Tokens)</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px;">
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #E24F97;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Berry 60</div><div style="color: var(--text-muted); font-family: monospace;">#E24F97</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #C03479;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Berry 70</div><div style="color: var(--text-muted); font-family: monospace;">#C03479</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #FFF0F7;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Berry 10</div><div style="color: var(--text-muted); font-family: monospace;">#FFF0F7</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #1E9E61;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Emerald 80</div><div style="color: var(--text-muted); font-family: monospace;">#1E9E61</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #F0FFF8;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Emerald 10</div><div style="color: var(--text-muted); font-family: monospace;">#F0FFF8</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #0A0B12;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Obsidian Base</div><div style="color: var(--text-muted); font-family: monospace;">#0A0B12</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #161922;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Obsidian Muted</div><div style="color: var(--text-muted); font-family: monospace;">#161922</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #D97706;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Amber Warn</div><div style="color: var(--text-muted); font-family: monospace;">#D97706</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #DC2626;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Red Danger</div><div style="color: var(--text-muted); font-family: monospace;">#DC2626</div></div>
+            </div>
+            <div style="background: white; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 10px; text-align: center;">
+              <div style="height: 48px; background: #1890FF;"></div>
+              <div style="padding: 6px;"><div style="font-weight: 700;">Action Blue</div><div style="color: var(--text-muted); font-family: monospace;">#1890FF</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function showScreen(screenId) {
+      // Hide all screens
+      const screens = document.querySelectorAll('.workspace-screen');
+      screens.forEach(s => s.classList.remove('active'));
+
+      // Show selected screen
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add('active');
+
+      // Update Top Nav Tabs
+      const tabs = document.querySelectorAll('.global-tab-btn');
+      tabs.forEach(t => t.classList.remove('active'));
+      const activeTab = Array.from(tabs).find(t => t.getAttribute('onclick') && t.getAttribute('onclick').includes(screenId));
+      if (activeTab) activeTab.classList.add('active');
+
+      // Update Sidebar Items
+      const sidebarItems = document.querySelectorAll('.sidebar-nav-item');
+      sidebarItems.forEach(i => i.classList.remove('active'));
+
+      const idMap = {
+        'screen-overview': 'menu-overview',
+        'screen-catalog': 'menu-catalog',
+        'screen-editor': 'menu-editor',
+        'screen-orders': 'menu-orders',
+        'screen-crm': 'menu-crm',
+        'screen-quiz': 'menu-quiz',
+        'screen-campaigns': 'menu-campaigns',
+        'screen-storefront': 'menu-storefront',
+        'screen-design-tokens': 'menu-design-tokens'
+      };
+
+      const activeMenuId = idMap[screenId];
+      if (activeMenuId) {
+        const activeMenuItem = document.getElementById(activeMenuId);
+        if (activeMenuItem) activeMenuItem.classList.add('active');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

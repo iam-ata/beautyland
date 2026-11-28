@@ -1,0 +1,20 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+    paths:
+        - app/
+        - database/seeders/
+        - routes/
+
+    level: 8
+
+    tmpDir: storage/framework/phpstan
+
+    parallel:
+        maximumNumberOfProcesses: 1
+
+    checkUninitializedProperties: true
+    checkModelProperties: true
+    noEnvCallsOutsideOfConfig: true

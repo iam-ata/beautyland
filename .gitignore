@@ -1,0 +1,60 @@
+# Dependencies & Build Artifacts
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment Secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.env.backup
+backend/.env.production
+backend/.phpunit.result.cache
+
+# Backend Vendor & Runtime Storage
+backend/vendor/
+backend/database/*.sqlite*
+backend/public/storage
+backend/public/hot
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/framework/testing/*
+backend/storage/framework/phpstan/
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+backend/storage/app/private/*
+!backend/storage/app/private/.gitignore
+backend/.phpunit.cache/
+!backend/storage/logs/.gitkeep
+!backend/storage/framework/cache/data/.gitkeep
+!backend/storage/framework/sessions/.gitkeep
+!backend/storage/framework/views/.gitkeep
+
+# Heavy Design Sources, Exports & Scratch Artifacts
+scratch/
+FILE SAMPLES/
+*.fig
+*.bin
+*.zip
+01 - *.png
+02 - *.png
+03 - *.png
+04 - *.png
+05 - *.png
+figma_comments.json
+figma_depth1.json
+
+# OS / IDE Files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

@@ -1,0 +1,41 @@
+name: Beauty Land CI (Frontend + Laravel API)
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  frontend:
+    name: Frontend Build & Node Suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: node --test tests/*.test.mjs
+
+  backend:
+    name: Backend Pint, PHPStan Level 8 & PHPUnit
+    runs-on: ubuntu-latest
+    working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, pdo_mysql, intl, gd, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env
+      - run: php artisan key:generate
+      - run: php vendor/bin/pint --test
+      - run: php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - run: php artisan test --testsuite=Unit,Feature
+      - run: php artisan test --testsuite=Stress
