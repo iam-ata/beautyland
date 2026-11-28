@@ -16,7 +16,9 @@ jobs:
   migrate:
     name: Run Laravel Migrations on Cloud Database
     runs-on: ubuntu-latest
-    working-directory: backend
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
