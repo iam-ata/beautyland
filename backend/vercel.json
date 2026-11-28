@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
   "framework": null,
+  "installCommand": "composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist",
+  "buildCommand": "mkdir -p api-dist && echo 'Beauty Land API' > api-dist/index.txt",
+  "outputDirectory": "api-dist",
   "functions": {
     "api/index.php": {
       "runtime": "vercel-php@0.7.4"
