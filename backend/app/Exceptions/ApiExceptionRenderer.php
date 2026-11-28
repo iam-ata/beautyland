@@ -124,6 +124,15 @@ final class ApiExceptionRenderer
             );
         }
 
+        \Illuminate\Support\Facades\Log::error('API_500_SUMMARY', [
+            'exception' => $e::class,
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'path' => $instance,
+            'request_id' => $requestId,
+        ]);
+
         $detail = config('app.debug') ? $e->getMessage() : 'خطای داخلی سرور رخ داد.';
 
         return $this->problemJson(
