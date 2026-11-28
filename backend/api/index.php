@@ -7,6 +7,10 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// Prevent Symfony/Laravel from stripping "/api" prefix when routed through /api/index.php
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 $tmpDirs = [
     '/tmp/bootstrap',
     '/tmp/storage/app/private',
