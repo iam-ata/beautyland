@@ -52,7 +52,8 @@ FILE SAMPLES/
 figma_comments.json
 figma_depth1.json
 
-# OS / IDE Files
+# OS / IDE / Deploy Tooling Files
+.vercel
 .DS_Store
 Thumbs.db
 .vscode/*

@@ -1,0 +1,20 @@
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+!.env.example
+.vercel
+backend
+scratch
+FILE SAMPLES
+*.fig
+*.bin
+*.zip
+01 - *.png
+02 - *.png
+03 - *.png
+04 - *.png
+05 - *.png
+figma_comments.json
+figma_depth1.json
