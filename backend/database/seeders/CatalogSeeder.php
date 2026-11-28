@@ -19,16 +19,16 @@ final class CatalogSeeder extends Seeder
     public function run(): void
     {
         $categorySpecs = [
-            ['slug' => 'skincare', 'title' => 'مراقبت پوست', 'title_en' => 'Skincare', 'icon' => 'Droplets', 'color' => 'from-emerald-500/10 to-teal-500/20', 'subs' => [['slug' => 'serums', 'title' => 'سرم و عصاره', 'title_en' => 'Serums'], ['slug' => 'moisturizers', 'title' => 'مرطوب‌کننده', 'title_en' => 'Moisturizers'], ['slug' => 'cleansers', 'title' => 'پاک‌کننده صورت', 'title_en' => 'Cleansers']]],
-            ['slug' => 'makeup', 'title' => 'آرایشی', 'title_en' => 'Makeup', 'icon' => 'Palette', 'color' => 'from-rose-500/10 to-pink-500/20', 'subs' => [['slug' => 'lipstick', 'title' => 'رژ لب و تینت', 'title_en' => 'Lipstick & Tint'], ['slug' => 'foundation', 'title' => 'کرم‌پودر و کانسیلر', 'title_en' => 'Foundation']]],
-            ['slug' => 'sunscreen', 'title' => 'ضد آفتاب', 'title_en' => 'Sunscreen', 'icon' => 'Sun', 'color' => 'from-amber-500/10 to-orange-500/20', 'subs' => [['slug' => 'fluid', 'title' => 'ضد آفتاب فلوئید', 'title_en' => 'Fluid SPF']]],
-            ['slug' => 'haircare', 'title' => 'محصولات مو', 'title_en' => 'Haircare', 'icon' => 'Wind', 'color' => 'from-purple-500/10 to-indigo-500/20', 'subs' => [['slug' => 'masks', 'title' => 'ماسک و سرم مو', 'title_en' => 'Hair Masks']]],
-            ['slug' => 'body', 'title' => 'مراقبت بدن', 'title_en' => 'Body Care', 'icon' => 'Heart', 'color' => 'from-sky-500/10 to-cyan-500/20', 'subs' => [['slug' => 'lotion', 'title' => 'لوسیون بدن', 'title_en' => 'Body Lotion']]],
-            ['slug' => 'eyebrow-eye', 'title' => 'آرایش چشم و ابرو', 'title_en' => 'Eye & Brow', 'icon' => 'Eye', 'color' => 'from-fuchsia-500/10 to-pink-500/20', 'subs' => [['slug' => 'mascara', 'title' => 'ریمل و خط چشم', 'title_en' => 'Mascara']]],
-            ['slug' => 'personal-care', 'title' => 'بهداشت شخصی', 'title_en' => 'Personal Care', 'icon' => 'ShieldCheck', 'color' => 'from-lime-500/10 to-green-500/20', 'subs' => []],
-            ['slug' => 'perfume', 'title' => 'عطر و ادکلن', 'title_en' => 'Fragrance', 'icon' => 'Sparkles', 'color' => 'from-violet-500/10 to-purple-500/20', 'subs' => [['slug' => 'edp', 'title' => 'ادوپرفیوم زنانه', 'title_en' => 'Eau De Parfum']]],
-            ['slug' => 'mother-baby', 'title' => 'مادر و کودک', 'title_en' => 'Mother & Baby', 'icon' => 'Baby', 'color' => 'from-yellow-500/10 to-amber-500/20', 'subs' => []],
-            ['slug' => 'nail-polish', 'title' => 'لاک ناخن', 'title_en' => 'Nail Polish', 'icon' => 'Gem', 'color' => 'from-red-500/10 to-rose-500/20', 'subs' => []],
+            ['slug' => 'skincare', 'image' => '/dow-assets/category-icon-skin.png', 'title' => 'مراقبت پوست', 'title_en' => 'Skincare', 'icon' => 'Droplets', 'color' => 'from-emerald-500/10 to-teal-500/20', 'subs' => [['slug' => 'serums', 'title' => 'سرم و عصاره', 'title_en' => 'Serums'], ['slug' => 'moisturizers', 'title' => 'مرطوب‌کننده', 'title_en' => 'Moisturizers'], ['slug' => 'cleansers', 'title' => 'پاک‌کننده صورت', 'title_en' => 'Cleansers']]],
+            ['slug' => 'makeup', 'image' => '/dow-assets/category-icon-makeup.png', 'title' => 'آرایشی', 'title_en' => 'Makeup', 'icon' => 'Palette', 'color' => 'from-rose-500/10 to-pink-500/20', 'subs' => [['slug' => 'lipstick', 'title' => 'رژ لب و تینت', 'title_en' => 'Lipstick & Tint'], ['slug' => 'foundation', 'title' => 'کرم‌پودر و کانسیلر', 'title_en' => 'Foundation']]],
+            ['slug' => 'sunscreen', 'image' => '/dow-assets/category-icon-sun.png', 'title' => 'ضد آفتاب', 'title_en' => 'Sunscreen', 'icon' => 'Sun', 'color' => 'from-amber-500/10 to-orange-500/20', 'subs' => [['slug' => 'fluid', 'title' => 'ضد آفتاب فلوئید', 'title_en' => 'Fluid SPF']]],
+            ['slug' => 'haircare', 'image' => '/dow-assets/category-icon-hair.png', 'title' => 'محصولات مو', 'title_en' => 'Haircare', 'icon' => 'Wind', 'color' => 'from-purple-500/10 to-indigo-500/20', 'subs' => [['slug' => 'masks', 'title' => 'ماسک و سرم مو', 'title_en' => 'Hair Masks']]],
+            ['slug' => 'body', 'image' => '/dow-assets/category-icon-body.png', 'title' => 'مراقبت بدن', 'title_en' => 'Body Care', 'icon' => 'Heart', 'color' => 'from-sky-500/10 to-cyan-500/20', 'subs' => [['slug' => 'lotion', 'title' => 'لوسیون بدن', 'title_en' => 'Body Lotion']]],
+            ['slug' => 'eyebrow-eye', 'image' => '/dow-assets/category-icon-eyes.png', 'title' => 'آرایش چشم و ابرو', 'title_en' => 'Eye & Brow', 'icon' => 'Eye', 'color' => 'from-fuchsia-500/10 to-pink-500/20', 'subs' => [['slug' => 'mascara', 'title' => 'ریمل و خط چشم', 'title_en' => 'Mascara']]],
+            ['slug' => 'personal-care', 'image' => '/dow-assets/category-icon-hygiene.png', 'title' => 'بهداشت شخصی', 'title_en' => 'Personal Care', 'icon' => 'ShieldCheck', 'color' => 'from-lime-500/10 to-green-500/20', 'subs' => []],
+            ['slug' => 'perfume', 'image' => '/dow-assets/category-cover-fragrance.webp', 'title' => 'عطر و ادکلن', 'title_en' => 'Fragrance', 'icon' => 'Sparkles', 'color' => 'from-violet-500/10 to-purple-500/20', 'subs' => [['slug' => 'edp', 'title' => 'ادوپرفیوم زنانه', 'title_en' => 'Eau De Parfum']]],
+            ['slug' => 'mother-baby', 'image' => '', 'title' => 'مادر و کودک', 'title_en' => 'Mother & Baby', 'icon' => 'Baby', 'color' => 'from-yellow-500/10 to-amber-500/20', 'subs' => []],
+            ['slug' => 'nail-polish', 'image' => '', 'title' => 'لاک ناخن', 'title_en' => 'Nail Polish', 'icon' => 'Gem', 'color' => 'from-red-500/10 to-rose-500/20', 'subs' => []],
         ];
 
         /** @var array<string, Category> $categories */
@@ -41,7 +41,7 @@ final class CatalogSeeder extends Seeder
                     'title' => $spec['title'],
                     'title_en' => $spec['title_en'],
                     'icon_name' => $spec['icon'],
-                    'image' => '/dow-assets/category-'.$spec['slug'].'.webp',
+                    'image' => $spec['image'],
                     'color' => $spec['color'],
                     'show_in_home_carousel' => $idx < 7,
                     'publish_status' => PublishStatus::Published,
@@ -82,7 +82,7 @@ final class CatalogSeeder extends Seeder
                     'name' => $b['name'],
                     'name_en' => $b['name_en'],
                     'country' => $b['country'],
-                    'logo' => '/dow-assets/brand-'.$b['slug'].'.webp',
+                    'logo' => $b['slug'] === 'schon' ? '/dow-assets/brand-schon.webp' : '',
                     'is_luxury' => $b['luxury'],
                     'bio' => 'برند معتبر تخصصی مراقبت و زیبایی '.$b['name'],
                 ]
@@ -92,6 +92,7 @@ final class CatalogSeeder extends Seeder
         $productSpecs = [
             [
                 'slug' => 'hyaluronic-glow-serum',
+                'image' => '/dow-assets/product-serum.webp',
                 'title' => 'سرم آبرسان هیالورونیک اسید و نیاسینامید ۳۰ میل',
                 'title_en' => 'Hyaluronic Acid 2% + Niacinamide Serum',
                 'brand' => 'laroche',
@@ -114,6 +115,7 @@ final class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'velvet-matte-lip-stain',
+                'image' => '/dow-assets/extra-velvet.webp',
                 'title' => 'رژ لب مایع مخملی مات بادوام دیور',
                 'title_en' => 'Dior Rouge Velvet Lip Stain',
                 'brand' => 'dior',
@@ -137,6 +139,7 @@ final class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'anthelios-invisible-fluid-spf50',
+                'image' => '/dow-assets/category-cover-sun.webp',
                 'title' => 'فلوئید ضد آفتاب بی‌رنگ SPF50 پلاس لافارر',
                 'title_en' => 'Invisible UV Defense Fluid SPF50+',
                 'brand' => 'lafarrerr',
@@ -158,6 +161,7 @@ final class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'soft-silk-cream-foundation',
+                'image' => '/dow-assets/category-cover-makeup.webp',
                 'title' => 'کرم‌پودر ابریشمی پوشاننده بالا کیکو میلانو',
                 'title_en' => 'Kiko Milano Silk Matte Foundation',
                 'brand' => 'kiko',
@@ -181,6 +185,7 @@ final class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'gentle-foam-cleanser-cinere',
+                'image' => '/dow-assets/category-cover-skin.webp',
                 'title' => 'فوم شستشوی ملایم صورت مناسب پوست حساس سینره',
                 'title_en' => 'Cinere Gentle Facial Wash Foam',
                 'brand' => 'cinere',
@@ -200,6 +205,7 @@ final class CatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'keratin-repair-hair-mask-schon',
+                'image' => '/dow-assets/category-cover-hair.webp',
                 'title' => 'ماسک موی احیاکننده کراتین و آرگان شون',
                 'title_en' => 'Schon Keratin & Argan Hair Mask',
                 'brand' => 'schon',
@@ -244,8 +250,8 @@ final class CatalogSeeder extends Seeder
                     'sale_price' => $spec['sale'],
                     'cogs' => $spec['cogs'],
                     'expiry_label' => '1406/10',
-                    'thumbnail' => '/dow-assets/product-'.($idx + 1).'.webp',
-                    'images' => ['/dow-assets/product-'.($idx + 1).'.webp'],
+                    'thumbnail' => $spec['image'],
+                    'images' => [$spec['image']],
                     'short_description' => 'فرمولاسیون تخصصی دارای تاییدیه اصالت کالا و آزمایشات درماتولوژی.',
                     'description' => '<p>محصول اورجینال <strong>'.$spec['title'].'</strong> با ضمانت اصالت بیوتی لند.</p>',
                     'routine_steps' => ['مرحله روزانه مراقبت'],

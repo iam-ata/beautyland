@@ -10,6 +10,10 @@ export function isApiEnabled(): boolean {
   return typeof window !== 'undefined' && readEnv('VITE_API_ENABLED') !== 'false';
 }
 
+function usesCookieAuth(): boolean {
+  return readEnv('VITE_AUTH_TOPOLOGY') !== 'api_bearer';
+}
+
 export function getApiBaseUrl(): string {
   const configured = readEnv('VITE_API_BASE_URL');
   if (configured && configured.trim().length > 0) {
@@ -130,7 +134,7 @@ export interface RequestOptions {
 }
 
 export async function ensureCsrfCookie(): Promise<void> {
-  if (!isApiEnabled()) return;
+  if (!isApiEnabled() || !usesCookieAuth()) return;
   try {
     await fetch(`${getBackendOrigin()}/sanctum/csrf-cookie`, {
       method: 'GET',
@@ -173,7 +177,7 @@ export async function apiRequest<T = unknown>(
     headers['Idempotency-Key'] = options.idempotencyKey;
   }
 
-  const xsrf = getCookie('XSRF-TOKEN');
+  const xsrf = usesCookieAuth() ? getCookie('XSRF-TOKEN') : null;
   if (xsrf) {
     headers['X-XSRF-TOKEN'] = xsrf;
   }
@@ -185,7 +189,7 @@ export async function apiRequest<T = unknown>(
 
   const response = await fetch(url, {
     method: options.method ?? 'GET',
-    credentials: 'include',
+    credentials: usesCookieAuth() ? 'include' : 'omit',
     headers,
     signal: options.signal,
     body:
@@ -241,12 +245,12 @@ export async function apiRequestFull<T = unknown>(
   const token = getStoredToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (options.withGuestToken !== false) headers['X-Guest-Token'] = getOrCreateGuestToken();
-  const xsrf = getCookie('XSRF-TOKEN');
+  const xsrf = usesCookieAuth() ? getCookie('XSRF-TOKEN') : null;
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
 
   const response = await fetch(url, {
     method: options.method ?? 'GET',
-    credentials: 'include',
+    credentials: usesCookieAuth() ? 'include' : 'omit',
     headers,
     signal: options.signal,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),

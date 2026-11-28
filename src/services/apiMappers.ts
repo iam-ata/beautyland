@@ -161,7 +161,7 @@ export function mapApiProduct(raw: Rec): Product {
   const seo = (raw.seo_meta && typeof raw.seo_meta === 'object' ? raw.seo_meta : {}) as Rec;
   const rawShades = Array.isArray(raw.shades) ? (raw.shades as Rec[]) : undefined;
   const rawVolumes = Array.isArray(raw.volumes) ? (raw.volumes as Rec[]) : undefined;
-  const thumbnail = resolveApiAssetUrl(asStr(raw.thumbnail, '/dow-assets/product-1.webp'));
+  const thumbnail = resolveApiAssetUrl(asStr(raw.thumbnail, '/dow-assets/product-cream.webp'));
   const images = asStrArr(raw.images).map(resolveApiAssetUrl);
 
   return {
@@ -290,8 +290,8 @@ export function mapApiCartSummaryToCartItems(
         stockCount: 99,
         originalPrice: asNum(row.unit_price),
         salePrice: asNum(row.unit_price),
-        images: [asStr(row.thumbnail, '/dow-assets/product-1.webp')],
-        thumbnail: asStr(row.thumbnail, '/dow-assets/product-1.webp'),
+        images: [asStr(row.thumbnail, '/dow-assets/product-cream.webp')],
+        thumbnail: asStr(row.thumbnail, '/dow-assets/product-cream.webp'),
         description: '',
         shortDescription: '',
         isVariable: Boolean(row.shade_id || row.volume_id),
@@ -363,7 +363,7 @@ export function mapApiOrder(raw: Rec): AdminOrder {
       qty: asNum(i.qty, 1),
       unitPrice: asNum(i.unit_price, 0),
       unitCogs: asNum(i.unit_cogs, 0),
-      thumbnail: asStr(i.thumbnail, '/dow-assets/product-1.webp'),
+      thumbnail: asStr(i.thumbnail, '/dow-assets/product-cream.webp'),
     })),
     subtotal: asNum(raw.subtotal, 0),
     discount: asNum(raw.discount, 0),
@@ -423,7 +423,7 @@ export function mapApiBlogPost(raw: Rec): BlogPost {
     category: asStr(raw.category, 'مراقبت پوست'),
     date: asStr(raw.date_label, '1405/09/01'),
     author: asStr(raw.author, 'تیم تحریریه بیوتی لند'),
-    image: resolveApiAssetUrl(asStr(raw.image, '/dow-assets/blog-1.webp')),
+    image: resolveApiAssetUrl(asStr(raw.image, '/dow-assets/article-skin.webp')),
     tags: asStrArr(raw.tags),
     metaTitle: asStr(seo.metaTitle) || undefined,
     metaDescription: asStr(seo.metaDescription) || undefined,
@@ -648,7 +648,7 @@ export function mergeBootstrapCms(
           kicker: asStr(s.kicker, base.heroSlides[idx]?.kicker ?? 'کلکسیون منتخب'),
           title: asStr(s.title),
           description: asStr(s.description, asStr(s.subtitle, base.heroSlides[idx]?.description ?? '')),
-          image: asStr(s.image, base.heroSlides[idx]?.image ?? '/dow-assets/hero-1.webp'),
+          image: asStr(s.image, base.heroSlides[idx]?.image ?? '/dow-assets/hero-care.webp'),
           ctaText: asStr(s.ctaText, 'مشاهده محصولات'),
           link: asStr(s.link, asStr(s.ctaLink, '/shop')),
           bgColor: asStr(s.bgColor, base.heroSlides[idx]?.bgColor ?? '#FFF5F8'),

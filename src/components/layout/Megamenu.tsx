@@ -283,11 +283,15 @@ export const BrandsDropdown: React.FC<DropdownProps> = ({
                   className="group flex flex-col items-center gap-2.5 px-3 py-1 border-l border-[#EAE4E6] last:border-l-0 text-center"
                 >
                   <div className="h-12 w-full flex items-center justify-center">
-                    <img
-                      src={brand.logo}
-                      alt={brand.name}
-                      className="max-h-full max-w-[82px] object-contain group-hover:scale-105 transition-transform"
-                    />
+                    {brand.logo ? (
+                      <img
+                        src={brand.logo}
+                        alt={brand.name}
+                        className="max-h-full max-w-[82px] object-contain group-hover:scale-105 transition-transform"
+                      />
+                    ) : (
+                      <span className="text-xs font-semibold" dir="ltr">{brand.nameEn}</span>
+                    )}
                   </div>
                   <span className="text-xs font-bold text-[#171517] group-hover:text-[#C03479] transition-colors whitespace-nowrap">
                     {brand.name}
@@ -307,11 +311,15 @@ export const BrandsDropdown: React.FC<DropdownProps> = ({
                     className="group w-1/4 min-w-[110px] flex flex-col items-center gap-2.5 px-3 py-1 border-l border-[#EAE4E6] last:border-l-0 text-center"
                   >
                     <div className="h-12 w-full flex items-center justify-center">
-                      <img
-                        src={brand.logo}
-                        alt={brand.name}
-                        className="max-h-full max-w-[82px] object-contain group-hover:scale-105 transition-transform"
-                      />
+                      {brand.logo ? (
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          className="max-h-full max-w-[82px] object-contain group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <span className="text-xs font-semibold" dir="ltr">{brand.nameEn}</span>
+                      )}
                     </div>
                     <span className="text-xs font-bold text-[#171517] group-hover:text-[#C03479] transition-colors whitespace-nowrap">
                       {brand.name}

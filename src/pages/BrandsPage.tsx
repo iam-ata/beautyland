@@ -113,11 +113,13 @@ export const BrandsPage: React.FC = () => {
                     : 'bg-white border-[#EFEAEF] text-[#595452] hover:border-[#C03479]/50'
                 }`}
               >
-                <img
-                  src={b.logo}
-                  alt={b.name}
-                  className="w-6 h-6 rounded-full object-contain"
-                />
+                {b.logo && (
+                  <img
+                    src={b.logo}
+                    alt={b.name}
+                    className="w-6 h-6 rounded-full object-contain"
+                  />
+                )}
                 <span>{b.name}</span>
               </button>
             );

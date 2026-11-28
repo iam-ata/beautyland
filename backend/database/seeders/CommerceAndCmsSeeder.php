@@ -173,7 +173,7 @@ final class CommerceAndCmsSeeder extends Seeder
                 'supportEmail' => 'support@beautyland.ir',
             ],
             'heroSlides' => [
-                ['id' => 'slide-1', 'title' => 'روتین درخشان پوست شیشه‌ای', 'subtitle' => 'تخفیف ویژه سرم‌های تخصصی آبرسان و ضد لک', 'ctaText' => 'مشاهده محصولات', 'ctaLink' => '/shop?category=skincare', 'image' => '/dow-assets/hero-1.webp'],
+                ['id' => 'slide-1', 'title' => 'روتین درخشان پوست شیشه‌ای', 'subtitle' => 'تخفیف ویژه سرم‌های تخصصی آبرسان و ضد لک', 'ctaText' => 'مشاهده محصولات', 'ctaLink' => '/shop?category=skincare', 'image' => '/dow-assets/hero-care.webp'],
             ],
             'homeSections' => [
                 ['id' => 'hero', 'enabled' => true, 'order' => 1],
@@ -219,7 +219,7 @@ final class CommerceAndCmsSeeder extends Seeder
                 'category' => 'مراقبت پوست',
                 'date_label' => '1405/09/01',
                 'author' => 'دکتر مریم رضایی',
-                'image' => '/dow-assets/blog-1.webp',
+                'image' => '/dow-assets/article-skin.webp',
                 'tags' => ['هیالورونیک اسید', 'آبرسانی', 'روتین پوست'],
                 'seo_meta' => ['metaTitle' => 'راهنمای سرم هیالورونیک اسید | مجله بیوتی لند', 'metaDescription' => 'نکات علمی لایه‌گذاری سرم هیالورونیک اسید در روتین صبح و شب.'],
                 'publish_status' => PublishStatus::Published,

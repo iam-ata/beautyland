@@ -30,6 +30,7 @@
 2. **Root Directory** را روی ریشه (`.`) بگذارید (فریم‌ورک `Vite` و فایل `vercel.json` خودکار شناسایی می‌شوند).
 3. در **Environment Variables** اضافه کنید:
    - `VITE_API_ENABLED` = `true`
+   - `VITE_AUTH_TOPOLOGY` = `api_bearer`
    - `VITE_API_BASE_URL` = `https://<نام-پروژه-بکند>.vercel.app/api/v1`
 4. دکمه **Deploy** را بزنید. از این پس با هر `git push` به `main` هر دو پروژه اتوماتیک آپدیت می‌شوند.
 

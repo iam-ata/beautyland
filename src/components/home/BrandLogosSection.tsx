@@ -43,13 +43,17 @@ export const BrandLogosSection: React.FC = () => {
               }`}
             >
               <div className="w-12 h-12 sm:w-16 sm:h-16 lg:w-[68px] lg:h-[68px] rounded-full bg-white border border-transparent group-hover:border-[#C9C2C6] p-2 flex items-center justify-center overflow-hidden transition-all">
-                <img
-                  src={brand.logo}
-                  alt={brand.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="max-h-full max-w-[85%] object-contain group-hover:scale-105 transition-transform duration-200"
-                />
+                {brand.logo ? (
+                  <img
+                    src={brand.logo}
+                    alt={brand.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="max-h-full max-w-[85%] object-contain group-hover:scale-105 transition-transform duration-200"
+                  />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-[#A02362]" aria-hidden="true" />
+                )}
               </div>
               <span className="text-xs font-medium text-[#595452] group-hover:text-[#171517] group-hover:font-bold transition-colors whitespace-nowrap">
                 {brand.name}
