@@ -59,3 +59,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+.vercel
+!.env.example
+!backend/.env.example
