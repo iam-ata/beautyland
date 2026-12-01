@@ -28,6 +28,7 @@ export const AdminAppearancePanels: React.FC<AdminAppearancePanelsProps> = ({
 }) => {
   const [saving, setSaving] = useState(false);
   const { showToast } = useToastStore();
+  const { isHydrated, isLoadingBootstrap, apiError, hydrateFromApi } = useStorefrontStore();
   const publish = async () => {
     const cms = useStorefrontStore.getState().cms;
     const payload = Object.fromEntries(appearanceSections[view].map(key => [key, cms[key]]));
@@ -39,6 +40,13 @@ export const AdminAppearancePanels: React.FC<AdminAppearancePanelsProps> = ({
       showToast(error instanceof ApiError ? error.detail : 'انتشار تغییرات انجام نشد.', 'error');
     } finally { setSaving(false); }
   };
+
+  if (isApiEnabled() && (!isHydrated || isLoadingBootstrap || apiError)) {
+    return <AdminPanel title="تنظیمات ویترین">
+      <p role="status" className="text-sm">{apiError || 'در حال دریافت تنظیمات از سرور…'}</p>
+      {apiError && <button type="button" className="mt-3 rounded-lg border px-3 py-2 text-sm" onClick={() => void hydrateFromApi()}>تلاش دوباره</button>}
+    </AdminPanel>;
+  }
 
   return (
     <div className="space-y-5">

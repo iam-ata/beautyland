@@ -8,7 +8,7 @@ import { AdminPanel, FieldLabel, ToggleSwitch } from '../AdminPrimitives';
 import { MediaPickerField } from '../editors/MediaPickerField';
 
 export const AdminGeneralSettingsPanel: React.FC = () => {
-  const { cms, seo, updateCms, updateSeo } = useStorefrontStore();
+  const { cms, seo, updateCms, updateSeo, isHydrated, isLoadingBootstrap, apiError, hydrateFromApi } = useStorefrontStore();
   const { showToast } = useToastStore();
   const [saving, setSaving] = useState(false);
 
@@ -60,6 +60,13 @@ export const AdminGeneralSettingsPanel: React.FC = () => {
       setSaving(false);
     }
   };
+
+  if (isApiEnabled() && (!isHydrated || isLoadingBootstrap || apiError)) {
+    return <AdminPanel title="تنظیمات عمومی فروشگاه">
+      <p role="status" className="text-sm">{apiError || 'در حال دریافت تنظیمات از سرور…'}</p>
+      {apiError && <button type="button" className="mt-3 rounded-lg border px-3 py-2 text-sm" onClick={() => void hydrateFromApi()}>تلاش دوباره</button>}
+    </AdminPanel>;
+  }
 
   return (
     <div className="space-y-5">

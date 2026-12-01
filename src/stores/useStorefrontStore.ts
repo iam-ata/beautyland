@@ -744,7 +744,10 @@ export const useStorefrontStore = create<StorefrontState>()(
         if (!isApiEnabled()) return;
         set({ isLoadingBootstrap: true, apiError: null });
         try {
-          const boot = await apiRequest<Record<string, unknown>>('/storefront/bootstrap');
+          const adminView = window.location.pathname.startsWith('/admin');
+          const boot = await apiRequest<Record<string, unknown>>('/storefront/bootstrap', {
+            cache: adminView ? 'no-cache' : undefined,
+          });
           const rawProducts = Array.isArray(boot.products)
             ? (boot.products as Record<string, unknown>[])
             : [

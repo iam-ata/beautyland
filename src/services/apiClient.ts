@@ -125,6 +125,7 @@ export class ApiError extends Error {
 }
 
 export interface RequestOptions {
+  cache?: RequestCache;
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   idempotencyKey?: string;
@@ -190,6 +191,7 @@ export async function apiRequest<T = unknown>(
   const response = await fetch(url, {
     method: options.method ?? 'GET',
     credentials: usesCookieAuth() ? 'include' : 'omit',
+    cache: options.cache,
     headers,
     signal: options.signal,
     body:
