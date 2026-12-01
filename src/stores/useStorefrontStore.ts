@@ -2367,7 +2367,8 @@ export const useStorefrontStore = create<StorefrontState>()(
             },
           });
           const mapped = mapApiLedger(saved);
-          set((s) => ({ ledgerEntries: [mapped, ...s.ledgerEntries] }));
+          await adminHydration?.pending;
+          set((s) => ({ ledgerEntries: [mapped, ...s.ledgerEntries.filter((entry) => entry.id !== mapped.id)] }));
           return;
         }
         set((state) => ({
@@ -2376,7 +2377,10 @@ export const useStorefrontStore = create<StorefrontState>()(
       },
 
       deleteLedgerEntry: async (entryId) => {
-        if (isApiEnabled()) await apiRequest(`/admin/ledger/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
+        if (isApiEnabled()) {
+          await apiRequest(`/admin/ledger/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
+          await adminHydration?.pending;
+        }
         set((state) => ({
           ledgerEntries: state.ledgerEntries.filter((e) => e.id !== entryId),
         }));

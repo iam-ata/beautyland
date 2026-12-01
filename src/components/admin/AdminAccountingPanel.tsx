@@ -52,6 +52,7 @@ export const AdminAccountingPanel: React.FC = () => {
 
   const [serverSummary, setServerSummary] = useState<Partial<ReturnType<typeof computeFinancialSummary>> & { pendingSettlement?: number }>();
   const [summaryFailed, setSummaryFailed] = useState(false);
+  const [summaryRevision, setSummaryRevision] = useState(0);
   const [saving, setSaving] = useState(false);
   const remote = isApiEnabled();
   useEffect(() => {
@@ -62,7 +63,7 @@ export const AdminAccountingPanel: React.FC = () => {
       .then(setServerSummary)
       .catch(() => { if (!request.signal.aborted) setSummaryFailed(true); });
     return () => request.abort();
-  }, [remote, orders, ledgerEntries]);
+  }, [remote, summaryRevision]);
 
   const localSummary = useMemo(
     () =>
@@ -109,6 +110,7 @@ export const AdminAccountingPanel: React.FC = () => {
         method,
         reference: reference.trim() || undefined,
       });
+      setSummaryRevision((revision) => revision + 1);
       setTitle('');
       setAmount('');
       setReference('');
@@ -471,6 +473,7 @@ export const AdminAccountingPanel: React.FC = () => {
                         if (!window.confirm('این سند از دفتر کل حذف شود؟')) return;
                         try {
                           await deleteLedgerEntry(entry.id);
+                          setSummaryRevision((revision) => revision + 1);
                           showToast('سند از دفتر کل حذف شد.', 'info');
                         } catch (cause) {
                           showToast(cause instanceof ApiError ? cause.detail : 'حذف سند انجام نشد.', 'error');
