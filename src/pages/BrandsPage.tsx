@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { StickyGlassHeader } from '@/components/shop/StickyGlassHeader';
 import { FilterSidebar } from '@/components/shop/FilterSidebar';
 import { FilterDrawer } from '@/components/shop/FilterDrawer';
@@ -10,15 +10,17 @@ import { FilterState } from '@/types';
 import { useRouter } from '@/context/RouterContext';
 import { RichContentRenderer } from '@/components/common/RichContentRenderer';
 import { isEntityPublished } from '@/services/scheduler';
+import { useCatalogPage } from '@/hooks/useCatalogPage';
 import { filterAndSortProducts } from '@/utils/catalogFilter';
 
 export const BrandsPage: React.FC = () => {
-  const { products, brands, cms } = useStorefrontStore();
+  const { products, brands, cms, isHydrated } = useStorefrontStore();
   const sp = cms.shopPages;
   const { queryParams, navigate } = useRouter();
-  const initialBrand = queryParams.get('brand') || brands[5]?.name || 'سریتا';
+  const initialBrand = (
+    brands.find((brand) => brand.name === queryParams.get('brand')) || brands[5] || brands[0]
+  )?.name;
 
-  const [selectedBrandName, setSelectedBrandName] = useState(initialBrand);
   const [filterState, setFilterState] = useState<FilterState>({
     brand: initialBrand,
     sortBy: 'popular',
@@ -28,11 +30,16 @@ export const BrandsPage: React.FC = () => {
   const [isAboutExpanded, setIsAboutExpanded] = useState(false);
   const itemsPerPage = sp.shopItemsPerPage || 12;
 
+  useEffect(() => {
+    setFilterState((previous) => ({ ...previous, brand: initialBrand }));
+    setCurrentPage(1);
+  }, [initialBrand]);
+
   const currentBrand =
-    brands.find((b) => b.name === selectedBrandName) || brands[5] || brands[0];
+    brands.find((b) => b.name === filterState.brand) || brands[5] || brands[0];
+  const selectedBrandName = currentBrand?.name;
 
   const handleSelectBrand = (brandName: string) => {
-    setSelectedBrandName(brandName);
     setFilterState((prev) => ({ ...prev, brand: brandName }));
     setCurrentPage(1);
   };
@@ -63,21 +70,29 @@ export const BrandsPage: React.FC = () => {
     const brandMatches = publishedProducts.filter(
       (p) => !selectedBrandName || p.brand === selectedBrandName
     );
-    const baseProducts = brandMatches.length > 0 ? brandMatches : publishedProducts;
-    return filterAndSortProducts(baseProducts, filterState);
+    return filterAndSortProducts(brandMatches, filterState);
   }, [selectedBrandName, filterState, products]);
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
-  const paginatedProducts = filteredProducts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const { total: totalResults, pageCount: totalPages, items: paginatedProducts, loading } =
+    useCatalogPage(filterState, currentPage, itemsPerPage, filteredProducts);
+
+  useEffect(() => {
+    if (!loading && currentPage > Math.max(1, totalPages)) setCurrentPage(Math.max(1, totalPages));
+  }, [loading, currentPage, totalPages]);
 
   // Chip filters exclude the active route brand itself unless user adds extra attribute filters
   const extraChipFilters: FilterState = {
     ...filterState,
     brand: undefined,
   };
+
+  if (!currentBrand) {
+    return (
+      <div role="status" className="figma-container py-16 text-sm">
+        {isHydrated ? 'برندی برای نمایش وجود ندارد.' : 'در حال بارگذاری برندها…'}
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FCFAF8] pb-16 text-right">
@@ -130,7 +145,7 @@ export const BrandsPage: React.FC = () => {
 
       {/* Sticky Glass Header with Selected Brand Title (Matching Brands Archive template.png) */}
       <StickyGlassHeader
-        totalResults={filteredProducts.length}
+        totalResults={totalResults}
         filterState={filterState}
         onFilterChange={handleFilterChange}
         onOpenMobileFilters={() => setIsMobileFiltersOpen(true)}
@@ -158,7 +173,7 @@ export const BrandsPage: React.FC = () => {
           </div>
 
           {/* 3-Col Brand Products Grid */}
-          <main className="lg:col-span-9 min-w-0">
+          <div className="min-w-0 lg:col-span-9" aria-busy={loading} data-catalog-grid>
 
             {paginatedProducts.length === 0 ? (
               <div className="p-12 text-center bg-white rounded-2xl border border-[#EFEAEF] space-y-3">
@@ -187,7 +202,7 @@ export const BrandsPage: React.FC = () => {
               onPageChange={setCurrentPage}
               scrollTargetId="brand-catalog-top"
             />
-          </main>
+          </div>
         </div>
 
         {/* Expandable Brand Bio (Matching Brands Archive template.png bottom) */}

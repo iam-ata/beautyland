@@ -31,6 +31,7 @@ import { formatToman, toFa } from '@/utils/formatters';
 import { normalizeMobileNumber, scopeOrdersForUser } from '@/utils/storefrontHelpers';
 import { toLatinDigits } from '@/utils/validation';
 import { isEntityPublished } from '@/services/scheduler';
+import { isApiEnabled } from '@/services/apiClient';
 import { OrderCustomerRequest } from '@/types';
 
 type TabKey = 'dashboard' | 'orders' | 'wishlist' | 'addresses' | 'edit';
@@ -80,7 +81,11 @@ export const ProfilePage: React.FC = () => {
 
   const initialTab = (queryParams.get('tab') as TabKey) || 'dashboard';
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(() => queryParams.get('order'));
+  useEffect(() => {
+    setActiveTab(initialTab);
+    setSelectedOrderId(queryParams.get('order'));
+  }, [queryParams, initialTab]);
   const [savedBanner, setSavedBanner] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelType, setCancelType] = useState<'cancel' | 'return'>('cancel');
@@ -138,7 +143,10 @@ export const ProfilePage: React.FC = () => {
     (a) => normalizeMobileNumber(a.ownerMobile) === normalizeMobileNumber(user.mobile)
   );
 
-  const orders: MockOrder[] = scopeOrdersForUser(storeOrders, user.mobile).map((ord) => {
+  const userOrders = isApiEnabled()
+    ? storeOrders.filter((order) => order.userId === user.id)
+    : scopeOrdersForUser(storeOrders, user.mobile);
+  const orders: MockOrder[] = userOrders.map((ord) => {
     const mappedStatus: MockOrder['status'] =
       ord.status === 'delivered'
         ? 'completed'
@@ -189,7 +197,7 @@ export const ProfilePage: React.FC = () => {
   const wishlistProducts = products.filter(
     (p) => wishlistIds.includes(p.id) && isEntityPublished(p)
   );
-  const detailOrder = orders.find((o) => o.id === selectedOrderId) || null;
+  const detailOrder = orders.find((o) => o.id === selectedOrderId || o.rawId === selectedOrderId) || null;
 
   const processingCount = orders.filter((o) => o.status === 'processing' || o.status === 'shipping').length;
   const completedCount = orders.filter((o) => o.status === 'completed').length;

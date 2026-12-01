@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,8 +14,14 @@ import { computeFinancialSummary } from '@/utils/accounting';
 import { auditSeoSite } from '@/utils/seo';
 import { formatToman, toFa } from '@/utils/formatters';
 import { useRouter } from '@/context/RouterContext';
+import { apiRequest, isApiEnabled } from '@/services/apiClient';
 import { AdminPanel, EmptyState, StatusBadge } from './AdminPrimitives';
 import { CORE_SITE_PAGES } from './sections/AdminPagesPanel';
+
+interface OverviewSummary {
+  accounting: (Omit<ReturnType<typeof computeFinancialSummary>, 'byCategory' | 'pendingSettlementSales'> & { pendingSettlement: number }) | null;
+  counts: { pending_orders: number | null; low_stock_products: number; pending_reviews: number; unread_inbox: number };
+}
 
 export const AdminOverview: React.FC = () => {
   const { navigate } = useRouter();
@@ -32,7 +38,19 @@ export const AdminOverview: React.FC = () => {
     contactSubmissions,
   } = useStorefrontStore();
 
-  const finance = useMemo(
+  const [summary, setSummary] = useState<OverviewSummary>();
+  const [summaryFailed, setSummaryFailed] = useState(false);
+  const remote = isApiEnabled();
+  useEffect(() => {
+    if (!remote) return;
+    const request = new AbortController();
+    apiRequest<OverviewSummary>('/admin/overview', { signal: request.signal })
+      .then(setSummary)
+      .catch(() => { if (!request.signal.aborted) setSummaryFailed(true); });
+    return () => request.abort();
+  }, [remote]);
+
+  const localFinance = useMemo(
     () =>
       computeFinancialSummary(
         orders,
@@ -43,6 +61,10 @@ export const AdminOverview: React.FC = () => {
       ),
     [orders, ledgerEntries, products, categories, cms.paymentGateways]
   );
+  const finance = summary?.accounting
+    ? { ...localFinance, ...summary.accounting, pendingSettlementSales: summary.accounting.pendingSettlement }
+    : localFinance;
+  const canSeeFinance = !remote || Boolean(summary?.accounting);
 
   const seoReport = useMemo(
     () => auditSeoSite(seo, products, blogPosts, customPages, categories),
@@ -57,6 +79,7 @@ export const AdminOverview: React.FC = () => {
   const pendingOrders = orders.filter(
     (o) => o.status === 'pending' || o.status === 'processing'
   );
+  const pendingOrderCount = summary?.counts.pending_orders ?? pendingOrders.length;
   const lowStockProducts = products.filter((p) => p.stockCount <= 5);
   const lowStockShadesCount = products.reduce(
     (count, p) => count + (p.shades?.filter((s) => s.stock <= 5).length || 0),
@@ -89,6 +112,11 @@ export const AdminOverview: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {remote && !summary && (
+        <p role="status" className="rounded-lg border bg-white p-3 text-sm text-[#595452]">
+          {summaryFailed ? 'دریافت آمار سرور انجام نشد.' : 'در حال دریافت آمار سرور…'}
+        </p>
+      )}
       {/* Focal Asymmetric Band: Priority Actions (8 cols) + Live P&L Snapshot (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <AdminPanel
@@ -105,11 +133,11 @@ export const AdminOverview: React.FC = () => {
               <div className="flex items-center justify-between">
                 <ShoppingBag className="w-5 h-5 text-[#9E1E5D]" aria-hidden="true" />
                 <StatusBadge
-                  tone={pendingOrders.length > 0 ? 'brand' : 'success'}
+                  tone={pendingOrderCount > 0 ? 'brand' : 'neutral'}
                   label={
-                    pendingOrders.length > 0
-                      ? `${toFa(pendingOrders.length)} سفارش باز`
-                      : 'صف سفارش‌ها پاک است'
+                    pendingOrderCount > 0
+                      ? `${toFa(pendingOrderCount)} سفارش باز`
+                      : !remote || summary?.counts.pending_orders === 0 ? 'صف سفارش‌ها پاک است' : 'شمارش در دسترس نیست'
                   }
                 />
               </div>
@@ -227,7 +255,7 @@ export const AdminOverview: React.FC = () => {
         </AdminPanel>
 
         {/* Financial Focus Card */}
-        <AdminPanel
+        {canSeeFinance && <AdminPanel
           className="lg:col-span-4 flex flex-col justify-between"
           title="تراز لحظه‌ای حسابداری"
           subtitle="محاسبه‌شده مستقیم از سفارش‌ها و دفتر کل"
@@ -282,15 +310,15 @@ export const AdminOverview: React.FC = () => {
               </div>
             </dl>
           </div>
-        </AdminPanel>
+        </AdminPanel>}
       </div>
 
       {/* Row 2: Category Sales Breakdown + Recent Live Orders */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <AdminPanel
+        {canSeeFinance && <AdminPanel
           className="lg:col-span-5"
           title="سهم فروش دسته‌بندی‌ها"
-          subtitle="بر مبنای سفارش‌های غیرلغوشده فروشگاه"
+          subtitle={remote ? 'بر مبنای سفارش‌های بارگذاری‌شده در این نشست' : 'بر مبنای سفارش‌های غیرلغوشده فروشگاه'}
         >
           {finance.byCategory.length === 0 ? (
             <EmptyState
@@ -320,7 +348,7 @@ export const AdminOverview: React.FC = () => {
               })}
             </div>
           )}
-        </AdminPanel>
+        </AdminPanel>}
 
         <AdminPanel
           className="lg:col-span-7"

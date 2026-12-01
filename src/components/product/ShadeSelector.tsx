@@ -35,7 +35,7 @@ export const ShadeSelector: React.FC<ShadeSelectorProps> = ({
                 onClick={() => onSelectShade(shade)}
                 title={`${shade.name} (${shade.undertone})`}
                 aria-label={`انتخاب رنگ ${shade.name}`}
-                className={`w-8 h-8 rounded-[6px] transition-all block ${
+                className={`w-8 h-8 rounded-[6px] transition-colors duration-100 ease-[var(--figma-ease-out)] block ${
                   isSelected
                     ? 'border-2 border-[#171517] p-[2px]'
                     : 'border border-black/10 hover:border-[#C03479]'

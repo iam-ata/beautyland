@@ -6,7 +6,7 @@ import { useStorefrontStore } from '@/stores/useStorefrontStore';
 const DEFAULT_HOME_CATEGORIES = [
   {
     id: 'cat-face',
-    title: 'آرایش صورت',
+    title: 'لوازم آرایشی',
     slug: 'face-makeup',
     image: '/dow-assets/category-icon-makeup.png',
     activeRing: false,
@@ -66,7 +66,7 @@ export const CategoryCards: React.FC = () => {
     const cleanIcon = match.iconImg || match.image || item.image;
     return {
       ...item,
-      title: match.title || item.title,
+      title: match.title && (item.slug !== 'face-makeup' || match.title !== 'آرایشی') ? match.title : item.title,
       image: cleanIcon,
       visible: match.showInHomeCarousel !== false && isEntityPublished(match),
       productCount: match.productCount,
@@ -96,13 +96,13 @@ export const CategoryCards: React.FC = () => {
       if (!cms.rules.hideZeroStockCategories) return true;
       return item.productCount > 0;
     })
-    .slice(0, secCfg?.itemLimit || 7);
+    .slice(0, secCfg?.itemLimit || undefined);
 
   return (
     /* Touch/mouse horizontal scroll per Designer Comment 16; exact 7 items matching Home - Desktop.png */
     <section
       aria-label="دسته‌بندی محصولات"
-      className="figma-container pt-10 md:pt-16 pb-4"
+      className="figma-container pt-8 md:pt-[72px] min-[1100px]:pt-[88px] pb-4"
     >
       <div className="flex items-start justify-between gap-4 sm:gap-6 lg:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-2 snap-x">
         {categories.map((cat) => (
@@ -110,22 +110,22 @@ export const CategoryCards: React.FC = () => {
             key={cat.id}
             type="button"
             onClick={() => navigate(`/shop?category=${cat.slug}`)}
-            className="flex flex-col items-center gap-2.5 cursor-pointer group flex-shrink-0 w-[76px] sm:w-[114px] md:w-[124px] snap-start focus:outline-none"
+            className="flex flex-col items-center gap-2.5 cursor-pointer group flex-shrink-0 w-[74px] sm:w-[114px] md:w-[120px] snap-start"
           >
             {/* Soft Pink Circle Container with Transparent Vector Icon (matching Home - Desktop/Tablet/mobile.png) */}
             <div
-              className="w-[66px] h-[66px] sm:w-[104px] sm:h-[104px] md:w-[114px] md:h-[114px] rounded-full bg-[#FFF0F7] flex items-center justify-center transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-1 group-hover:ring-[#E24F97]/70 group-hover:ring-offset-2 group-hover:ring-offset-[#FFF9FC]"
+              className="w-16 h-16 sm:w-[104px] sm:h-[104px] md:w-[120px] md:h-[120px] rounded-full bg-[#FFF0F7] flex items-center justify-center transition-[box-shadow,border-color] duration-300 ease-[var(--figma-ease-in-out)] group-hover:ring-1 group-hover:ring-[#E24F97]/70 group-hover:ring-offset-2 group-hover:ring-offset-[#FFF9FC]"
             >
               <img
                 src={cat.image}
                 alt={cat.title}
                 loading="lazy"
                 decoding="async"
-                className="w-[70%] h-[70%] object-contain group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-contain"
               />
             </div>
 
-            <span className="text-xs sm:text-[13px] md:text-[14px] font-semibold text-[#595452] group-hover:text-[#A02362] transition-colors whitespace-nowrap">
+            <span className="text-xs sm:text-[13px] md:text-[14px] font-medium text-[#595452] group-hover:text-[#A02362] transition-colors whitespace-nowrap">
               {cat.title}
             </span>
           </button>

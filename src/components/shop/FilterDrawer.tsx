@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { FilterSidebar } from './FilterSidebar';
 import { ActiveFilterChips, buildActiveFilterChips } from './ActiveFilterChips';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { FilterState } from '@/types';
@@ -25,7 +26,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   hideBrandsFilter = false,
 }) => {
   const { categories } = useStorefrontStore();
-  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 230);
+  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 300);
   const activeCount = buildActiveFilterChips(filterState, categories, onFilterChange).length;
 
   // Body scroll lock & Escape key per Comments 21 & 27
@@ -38,16 +39,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
-  useEffect(() => {
-    if (shouldRender) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [shouldRender]);
+  useBodyScrollLock(shouldRender);
 
   if (!shouldRender) return null;
 
@@ -55,15 +47,19 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
     /* Responsive Drawer: Mobile full-height / bottom sheet, Tablet right drawer (High fidelity - shop filters- Tablet/mobile.png) */
     <div className={`fixed inset-0 z-50 lg:hidden ${isExiting ? 'pointer-events-none' : ''}`}>
       <div
-        className={`fixed inset-0 bg-black/45 backdrop-blur-[1px] ${
+        className={`fixed inset-0 figma-backdrop ${
           isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
         }`}
         onClick={onClose}
       />
 
       <div
-        className={`fixed inset-y-0 right-0 w-full md:w-[390px] bg-white shadow-2xl flex flex-col justify-between overflow-hidden ${
-          isExiting ? 'animate-slideOutRight' : 'animate-slideInRight'
+        role="dialog"
+        aria-modal="true"
+        aria-label="فیلترها"
+        data-catalog-filter
+        className={`fixed inset-x-0 bottom-0 h-[100dvh] w-full bg-white md:inset-y-0 md:left-auto md:right-0 md:w-[420px] shadow-2xl flex flex-col justify-between overflow-hidden ${
+          isExiting ? 'figma-filter-out' : 'figma-filter-in'
         }`}
       >
         {/* Top Bar matching shop filters- Tablet/mobile.png */}
@@ -90,7 +86,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         </div>
 
         {/* Scrollable Filter Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 pb-10 space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-10 space-y-4">
           {activeCount > 0 && (
             <div className="bg-[#F6F5F6] rounded-[12px] p-3.5">
               <ActiveFilterChips

@@ -3,6 +3,7 @@ import { X, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { Category } from '@/types';
 import { useRouter } from '@/context/RouterContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence';
 import { isEntityPublished } from '@/services/scheduler';
 import { SmartLink } from '@/components/common/SmartLink';
@@ -15,8 +16,9 @@ interface MobileNavDrawerProps {
 export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClose }) => {
   const { categories, cms } = useStorefrontStore();
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  const [isReturning, setIsReturning] = useState(false);
   const { navigate } = useRouter();
-  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 230);
+  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 300);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -28,17 +30,19 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
   }, [isOpen, onClose]);
 
   // Body scroll-lock per Designer Comment 21 (reset drilldown once exit finishes)
+  useBodyScrollLock(shouldRender);
   useEffect(() => {
-    if (shouldRender) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      setSelectedCategory(null);
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (shouldRender) return;
+    setSelectedCategory(null);
+    setIsReturning(false);
   }, [shouldRender]);
+
+  const childPresence = useAnimatedPresence(Boolean(selectedCategory) && !isReturning, 300);
+  useEffect(() => {
+    if (!isReturning || childPresence.shouldRender) return;
+    setSelectedCategory(null);
+    setIsReturning(false);
+  }, [isReturning, childPresence.shouldRender]);
 
   if (!shouldRender) return null;
 
@@ -62,7 +66,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
     <div className={`fixed inset-0 z-50 lg:hidden ${isExiting ? 'pointer-events-none' : ''}`}>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/55 backdrop-blur-xs ${
+        className={`fixed inset-0 figma-backdrop ${
           isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
         }`}
         onClick={onClose}
@@ -70,8 +74,11 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
 
       {/* Full-screen Right Drawer on Mobile (Comment 36: تمام صفحه را بگیرد), Tablet 420px side sheet */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="دسته‌بندی‌ها"
         className={`fixed inset-y-0 right-0 w-full md:max-w-[420px] bg-white shadow-2xl flex flex-col justify-between overflow-hidden ${
-          isExiting ? 'animate-slideOutRight' : 'animate-slideInRight'
+          isExiting ? 'figma-slide-right-out' : 'figma-slide-right-in'
         }`}
       >
         {/* Top Bar matching Mega Menu - Mobile.png & Level 2 Drilldown */}
@@ -79,7 +86,7 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
           {selectedCategory ? (
             <button
               type="button"
-              onClick={() => setSelectedCategory(null)}
+              onClick={() => setIsReturning(true)}
               className="flex items-center gap-1 text-xs font-bold text-[#171517] bg-[#F4F2F3] hover:bg-[#FFF0F7] hover:text-[#C03479] px-3 py-1.5 rounded-lg transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
@@ -103,10 +110,13 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-24">
-          {!selectedCategory ? (
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          {(
             /* Level 1: 2-Column Colored Category Tiles (Matching Mega Menu- category - Mobile.png) */
-            <div className="space-y-6">
+            <div className="absolute inset-0 space-y-6 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-24"
+              aria-hidden={!!selectedCategory && !isReturning}
+              {...(selectedCategory && !isReturning ? { inert: '' } : {})}>
+
               <div className="grid grid-cols-2 gap-3.5">
                 {availableCategories.map((cat, idx) => {
                   const isOddLast =
@@ -194,9 +204,10 @@ export const MobileNavDrawer: React.FC<MobileNavDrawerProps> = ({ isOpen, onClos
                 </button>
               </div>
             </div>
-          ) : (
+          )}
+          {selectedCategory && childPresence.shouldRender && (
             /* Level 2: Child Subcategories Drilldown (Matching Mega Menu.png + Comment 35) */
-            <div className="space-y-5 animate-fadeIn">
+            <div data-category-drilldown className={`absolute inset-0 z-10 space-y-5 overflow-y-auto overscroll-contain bg-white p-4 sm:p-5 pb-24 ${isReturning ? 'figma-slide-right-out pointer-events-none' : 'figma-slide-right-in'}`}>
               <div className="flex items-center justify-between pb-4 border-b border-dashed border-[#EAE2E6]">
                 <div>
                   <h3 className="text-base font-extrabold text-[#171517]">

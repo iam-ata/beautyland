@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ShoppingBag, Heart, GitCompareArrows } from 'lucide-react';
 import { Product } from '@/types';
 import { useCartStore } from '@/stores/useCartStore';
@@ -19,6 +19,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   compact = false,
 }) => {
   const { navigate } = useRouter();
+  const cardImage = useRef<HTMLImageElement>(null);
   const { addItem } = useCartStore();
   const { toggleWishlist, isInWishlist } = useWishlistStore();
   const { compareIds, toggleCompare } = useCompareStore();
@@ -39,7 +40,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const hasDiscount = discountPct > 0 && product.originalPrice > product.salePrice;
 
   const handleCardClick = () => {
-    navigate(`/product/${product.slug}`);
+    navigate(`/product/${product.slug}`, { image: cardImage.current });
   };
 
   const handleQuickAdd = (e: React.MouseEvent) => {
@@ -66,18 +67,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <article
       onClick={handleCardClick}
-      className={`group bg-white cursor-pointer flex flex-col justify-between text-right transition-all duration-200 border border-transparent hover:border-[#C03479] hover:shadow-[0_12px_28px_rgba(23,21,23,0.06)] ${
+      onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); handleCardClick(); } }}
+      tabIndex={0}
+      aria-label={product.title}
+      className={`group bg-white cursor-pointer flex flex-col justify-between text-right transition-[border-color,box-shadow] duration-100 ease-[var(--figma-ease-in)] border border-transparent hover:border-[#C03479] hover:shadow-[0_12px_28px_rgba(23,21,23,0.06)] ${
         compact ? 'rounded-xl p-2.5' : 'rounded-[18px] p-3.5 sm:p-[18px]'
       }`}
     >
       {/* Product Image Box (Matching FILE SAMPLES/Components/Products - cart-1.png) */}
       <div className="relative aspect-[1/1.04] w-full bg-[#F8F8F8] rounded-[8px] overflow-hidden flex items-center justify-center p-2.5">
         <img
+          ref={cardImage}
           src={product.thumbnail}
           alt={product.title}
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-full object-contain transition-opacity duration-100 ease-[var(--figma-ease-in)]"
         />
 
         {/* Wishlist Heart + Compare Stack at Top-Right */}

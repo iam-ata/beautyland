@@ -119,9 +119,21 @@ final class AdminGovernanceAndOpsController extends Controller
             'is_default' => ['sometimes', 'boolean'],
             'mode' => ['sometimes', 'string', Rule::in(['sandbox', 'live'])],
             'merchant_id' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'terminal_id' => ['sometimes', 'nullable', 'string', 'max:120'],
             'fee_pct' => ['sometimes', 'numeric', 'min:0', 'max:20'],
+            'min_order_amount' => ['sometimes', 'integer', 'min:0'],
+            'max_order_amount' => ['sometimes', 'nullable', 'integer', 'min:0'],
         ]);
-        $gateway->update($v);
+        $gateway->getConnection()->transaction(static function () use ($gateway, $v): void {
+            if (($v['is_default'] ?? false) === true) {
+                PaymentGateway::query()->where('id', '!=', $gateway->id)->where('is_default', true)->update(['is_default' => false]);
+                $v['enabled'] = true;
+            }
+            if (($v['enabled'] ?? null) === false) {
+                $v['is_default'] = false;
+            }
+            $gateway->update($v);
+        });
 
         return response()->json(['data' => $gateway->refresh()]);
     }
@@ -135,10 +147,13 @@ final class AdminGovernanceAndOpsController extends Controller
     {
         $v = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'estimated_days' => ['sometimes', 'nullable', 'string', 'max:80'],
             'cost' => ['sometimes', 'integer', 'min:0'],
             'enabled' => ['sometimes', 'boolean'],
             'eligible_for_free_shipping' => ['sometimes', 'boolean'],
-            'allowed_cities' => ['nullable', 'array'],
+            'allowed_cities' => ['sometimes', 'nullable', 'array', 'max:100'],
+            'allowed_cities.*' => ['string', 'max:80'],
         ]);
         $carrier->update($v);
 
@@ -290,9 +305,19 @@ final class AdminGovernanceAndOpsController extends Controller
         return response()->json(['data' => new UserResource($user)]);
     }
 
-    public function auditLogs(): JsonResponse
+    public function auditLogs(Request $request): JsonResponse
     {
-        return response()->json(['data' => AuditLog::query()->orderByDesc('id')->paginate(50)]);
+        $validated = $request->validate(['q' => ['nullable', 'string', 'max:120']]);
+        $query = trim((string) ($validated['q'] ?? ''));
+        $logs = AuditLog::query()->select(['id', 'actor_name', 'actor_role', 'action', 'target_type', 'target_id', 'summary', 'request_id', 'created_at']);
+        if ($query !== '') {
+            $logs->where(function ($builder) use ($query): void {
+                $like = '%'.$query.'%';
+                $builder->where('summary', 'like', $like)->orWhere('actor_name', 'like', $like)->orWhere('target_id', 'like', $like);
+            });
+        }
+
+        return response()->json(['data' => $logs->orderByDesc('id')->paginate(50)]);
     }
 
     public function exportBackup(BackupService $backup): JsonResponse

@@ -44,6 +44,7 @@ export const CheckoutPage: React.FC = () => {
   );
   const {
     items,
+    isCartUpdating,
     couponCode: storeCouponCode,
     appliedCouponPct,
     applyCoupon,
@@ -191,6 +192,7 @@ export const CheckoutPage: React.FC = () => {
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isCartUpdating) return;
     const validationErrors = validateCheckoutFields({
       fullName: customerInfo.fullName,
       mobile: customerInfo.mobile,
@@ -827,7 +829,7 @@ export const CheckoutPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isCartUpdating}
                   className="w-full h-11 rounded-[10px] bg-[#E24F97] hover:bg-[#C03479] text-white text-xs sm:text-sm font-bold transition-colors disabled:opacity-60"
                 >
                   {isSubmitting

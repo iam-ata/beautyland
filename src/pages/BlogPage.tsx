@@ -18,14 +18,8 @@ const SORT_LABELS: { id: BlogSortOption; label: string }[] = [
 export const BlogPage: React.FC = () => {
   const { blogPosts, cms } = useStorefrontStore();
   const blogCfg = cms.blogPage;
-  const { navigate } = useRouter();
+  const { navigate, queryParams } = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<{
-    id: string;
-    label: string;
-    terms: string[];
-  } | null>(null);
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<BlogSortOption>('most-viewed');
   const [sortOpen, setSortOpen] = useState(false);
   const [activeGuideIdx, setActiveGuideIdx] = useState(1);
@@ -41,6 +35,9 @@ export const BlogPage: React.FC = () => {
         { id: 'hygiene', label: 'سلامت و بهداشت', terms: ['بهداشت', 'ضدآفتاب', 'سلامت'], image: '/dow-assets/category-cover-body.webp' },
         { id: 'skincare', label: 'مراقبت از پوست', terms: ['پوست'], image: '/dow-assets/article-skin.webp' },
       ];
+  const selectedCategory = blogCategories.find((category) => category.id === queryParams.get('category')) || null;
+  const selectedTag = queryParams.get('tag');
+
 
   const allArchivePosts = useMemo(() => {
     const base = blogPosts.filter((p) => isEntityPublished(p));
@@ -181,7 +178,8 @@ export const BlogPage: React.FC = () => {
     <div className="min-h-screen bg-[#FCFAF8] pb-16 text-right">
       {isArchiveMode ? (
         /* Category/Tag Archive Header (Matching posts archive - Desktop / Tablet / Mobile) */
-        <div className="figma-container pt-6 pb-4 space-y-4">
+        <div className="figma-glass sticky top-[58px] z-30 md:top-[64px]" data-blog-glass>
+        <div className="figma-container space-y-4 pb-4 pt-6">
           <nav className="flex items-center gap-1.5 text-xs text-[#8E878A]">
             <button
               type="button"
@@ -194,8 +192,7 @@ export const BlogPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory(null);
-                setSelectedTag(null);
+                navigate('/blog');
               }}
               className="hover:text-[#C03479]"
             >
@@ -266,8 +263,7 @@ export const BlogPage: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory(null);
-                setSelectedTag(null);
+                navigate('/blog');
                 setSearchQuery('');
                 setCurrentPage(1);
               }}
@@ -277,6 +273,7 @@ export const BlogPage: React.FC = () => {
               <span>حذف همه فیلترها</span>
             </button>
           </div>
+        </div>
         </div>
       ) : (
         /* Main Weblog Hero + Dual-Concave Curved Ribbon + Featured + Choice Guide */
@@ -375,12 +372,12 @@ export const BlogPage: React.FC = () => {
                     key={`${cat.id}-${cat.label}`}
                     type="button"
                     onClick={() => {
-                      setSelectedCategory(cat);
                       setCurrentPage(1);
+                      navigate(`/blog?category=${encodeURIComponent(cat.id)}`);
                     }}
                     className="flex flex-col items-center gap-2.5 group flex-shrink-0 w-[86px]"
                   >
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-[2.5px] border-white group-hover:scale-105 transition-transform bg-white/15 shadow-sm">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-[2.5px] border-white group-hover:scale-105 transition-transform duration-100 ease-[var(--figma-ease-out)] bg-white/15 shadow-sm">
                       <img
                         src={cat.image}
                         alt={cat.label}
@@ -500,7 +497,7 @@ export const BlogPage: React.FC = () => {
               {/* Bento Collage Mosaic (RIGHT column on Desktop: lg:col-span-5 lg:order-1) */}
               <div className="lg:col-span-5 lg:order-1 flex justify-center">
                 <img
-                  src="/dow-assets/blog-choice-collage.png"
+                  src={blogCfg.choiceImage || "/dow-assets/blog-choice-collage.png"}
                   alt="راهنمای انتخاب محصولات زیبایی"
                   loading="lazy"
                   decoding="async"
@@ -533,7 +530,12 @@ export const BlogPage: React.FC = () => {
                         onMouseEnter={() => setActiveGuideIdx(idx)}
                         onClick={() => {
                           setActiveGuideIdx(idx);
-                          navigate(`/blog/${guide.slug}`);
+                          const category = ['skincare', 'perfume', 'makeup', 'hair'][idx];
+                          const terms = blogCategories.find((item) => item.id === category)?.terms || [];
+                          const exact = publishedBlogPosts.find((post) => post.slug === guide.slug);
+                          const related = publishedBlogPosts.find((post) => terms.some((term) => post.category.includes(term)));
+                          const target = exact || related;
+                          navigate(target ? '/blog/' + target.slug : '/blog?category=' + category);
                         }}
                         className={`w-full px-4 py-4 flex items-center justify-between gap-4 text-right rounded-[12px] transition-colors ${
                           isHighlighted ? 'bg-[#E7F8F0]' : 'hover:bg-[#FAF6F8]'
@@ -631,8 +633,7 @@ export const BlogPage: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setSearchQuery('');
-                  setSelectedCategory(null);
-                  setSelectedTag(null);
+                  navigate('/blog');
                 }}
                 className="px-5 py-2 rounded-lg bg-[#C03479] text-white text-xs font-bold"
               >

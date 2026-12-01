@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       seed:
-        description: 'Run DatabaseSeeder after migrations (idempotent initial catalog & admin setup)'
+        description: 'Add labeled draft QA products after migrations'
         required: true
-        default: 'true'
+        default: 'false'
         type: choice
         options:
           - 'true'
@@ -34,7 +34,6 @@ jobs:
           # Use unpooled connection for migrations (DDL requires direct connection, not pgBouncer pooler)
           DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
           DB_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
-          ADMIN_INITIAL_PASSWORD: ${{ secrets.ADMIN_INITIAL_PASSWORD }}
         run: |
           if [ -z "$DATABASE_URL" ]; then
             echo "ERROR: Missing DATABASE_URL_UNPOOLED repository secret in GitHub Settings -> Secrets and variables -> Actions."
@@ -42,9 +41,5 @@ jobs:
           fi
           php artisan migrate --force
           if [ "${{ inputs.seed }}" = "true" ]; then
-            if [ -z "$ADMIN_INITIAL_PASSWORD" ]; then
-              echo "ERROR: Missing ADMIN_INITIAL_PASSWORD repository secret before seeding."
-              exit 1
-            fi
-            php artisan db:seed --force
+            php artisan db:seed --class=DemoCatalogSeeder --force
           fi

@@ -11,6 +11,8 @@ import { FilterState } from '@/types';
 import { useRouter } from '@/context/RouterContext';
 import { RichContentRenderer } from '@/components/common/RichContentRenderer';
 import { isEntityPublished } from '@/services/scheduler';
+import { useCatalogPage } from '@/hooks/useCatalogPage';
+import { scrollOneCard } from '@/utils/storefrontMotion';
 import { filterAndSortProducts } from '@/utils/catalogFilter';
 
 export const ShopPage: React.FC = () => {
@@ -91,11 +93,7 @@ export const ShopPage: React.FC = () => {
 
   // Single-card strip scroll per Comment 24
   const scrollCategoryStrip = (dir: 'prev' | 'next') => {
-    if (!stripRef.current) return;
-    stripRef.current.scrollBy({
-      left: dir === 'next' ? -190 : 190,
-      behavior: 'smooth',
-    });
+    scrollOneCard(stripRef.current, dir);
   };
 
   // AJAX Filter & Sort using shared catalog filter helper
@@ -108,11 +106,12 @@ export const ShopPage: React.FC = () => {
     [filterState, searchQuery, publishedProducts]
   );
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
-  const paginatedProducts = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredProducts.slice(start, start + itemsPerPage);
-  }, [filteredProducts, currentPage]);
+  const { total: totalResults, pageCount: totalPages, items: paginatedProducts, loading } =
+    useCatalogPage(filterState, currentPage, itemsPerPage, filteredProducts, searchQuery);
+
+  useEffect(() => {
+    if (!loading && currentPage > Math.max(1, totalPages)) setCurrentPage(Math.max(1, totalPages));
+  }, [loading, currentPage, totalPages]);
 
   const pageHeading = searchQuery
     ? `نتایج جستجو برای ” ${searchQuery} “`
@@ -121,7 +120,7 @@ export const ShopPage: React.FC = () => {
     : activeCategory?.title || sp.shopDefaultTitle || 'فروشگاه';
 
   return (
-    <div className="min-h-screen bg-[#FCFAF8] pb-16 text-right">
+    <div className="min-h-screen bg-[#FCFAF8] pb-16 text-right" data-search-results={searchQuery ? 'true' : undefined}>
       {/* Top Breadcrumb + Category / Child Category Strip on White Surface (hidden on search results page per Figma search results.png) */}
       {!searchQuery && (
         <div className="bg-white">
@@ -258,7 +257,7 @@ export const ShopPage: React.FC = () => {
 
       {/* Sticky Glass Header (`glass-head`, Comments 4, 22, 25) */}
       <StickyGlassHeader
-        totalResults={filteredProducts.length}
+        totalResults={totalResults}
         filterState={filterState}
         onFilterChange={handleFilterChange}
         onOpenMobileFilters={() => setIsMobileFiltersOpen(true)}
@@ -285,7 +284,7 @@ export const ShopPage: React.FC = () => {
           </div>
 
           {/* Grid Column (9/12 on Desktop = 3 Product Cards per row matching shop page template) */}
-          <main className="lg:col-span-9 min-w-0">
+          <div className="min-w-0 lg:col-span-9" aria-busy={loading} data-catalog-grid>
 
             {paginatedProducts.length === 0 ? (
               <div className="p-12 text-center bg-white rounded-2xl border border-[#EFEAEF] space-y-3">
@@ -314,7 +313,7 @@ export const ShopPage: React.FC = () => {
               onPageChange={setCurrentPage}
               scrollTargetId="catalog-top"
             />
-          </main>
+          </div>
         </div>
 
         {/* Bottom Expandable About Store / SEO Section (Matching archive template.png) */}

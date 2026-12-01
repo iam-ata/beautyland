@@ -37,3 +37,9 @@ export const resolveLinkProps = (
     opensNewTab,
   };
 };
+
+
+export function getHostedMediaUrl(value?: string) {
+  const url = value?.trim() || '';
+  return (isExternalHttpUrl(url) || (url.startsWith('/') && !/^(?:\/\/|\/\\)/.test(url))) ? url : '';
+}

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useToastStore } from '@/stores/useToastStore';
+import { apiRequest, isApiEnabled } from '@/services/apiClient';
+import { getHostedMediaUrl } from '@/utils/links';
 import { WhyChooseFeature } from '@/types';
 import { AdminPanel, FieldLabel, ToggleSwitch } from '../AdminPrimitives';
 import { MediaPickerField } from '../editors/MediaPickerField';
@@ -23,6 +25,7 @@ export const AdminContentPanels: React.FC<AdminContentPanelsProps> = ({
   const { cms, products, categories, blogPosts, updateCms } =
     useStorefrontStore();
   const { showToast } = useToastStore();
+  const [isSavingOriginalMedia, setIsSavingOriginalMedia] = useState(false);
 
   const [activeRoutineSlug, setActiveRoutineSlug] = useState<string>(
     cms.routineDetailPages?.[0]?.slug || 'skin'
@@ -914,6 +917,32 @@ export const AdminContentPanels: React.FC<AdminContentPanelsProps> = ({
 
   if (view === 'original') {
     const orig = cms.originalPage;
+    const saveOriginalMedia = async () => {
+      const url = getHostedMediaUrl(orig.ambientMediaUrl);
+      const poster = getHostedMediaUrl(orig.ambientImage);
+      if (orig.ambientMediaType && !url) {
+        showToast('نشانی معتبر فایل ویدئو یا GIF را وارد کنید.', 'warning');
+        return;
+      }
+      if (isApiEnabled() && orig.ambientImage && !poster) {
+        showToast('برای انتشار تصویر جایگزین، نشانی فایل میزبانی‌شده را وارد کنید.', 'warning');
+        return;
+      }
+      setIsSavingOriginalMedia(true);
+      try {
+        if (isApiEnabled()) {
+          await apiRequest('/admin/cms/originalPanelMedia', {
+            method: 'PUT',
+            body: { payload: { type: orig.ambientMediaType || null, url, poster } },
+          });
+        }
+        showToast('رسانه باکس ضمانت اصالت ذخیره شد.', 'success');
+      } catch {
+        showToast('ذخیره رسانه انجام نشد. دوباره تلاش کنید.', 'error');
+      } finally {
+        setIsSavingOriginalMedia(false);
+      }
+    };
     const shelves = orig.shelves || [];
     return (
       <div className="space-y-5">
@@ -993,6 +1022,53 @@ export const AdminContentPanels: React.FC<AdminContentPanelsProps> = ({
                 }))
               }
             />
+            <FieldLabel htmlFor="orig-media-type" label="نوع رسانه باکس میانی">
+              <select
+                id="orig-media-type"
+                value={orig.ambientMediaType || ''}
+                onChange={(e) => {
+                  const type = e.target.value === 'video' ? 'video' : e.target.value === 'gif' ? 'gif' : undefined;
+                  updateCms((prev) => ({
+                    ...prev,
+                    originalPage: { ...prev.originalPage, ambientMediaType: type },
+                  }));
+                }}
+                className="w-full h-10 rounded-[8px] border border-[#E5DDE1] bg-[#FCFAF8] px-3"
+              >
+                <option value="">تصویر ثابت</option>
+                <option value="video">ویدئو (MP4 یا WebM)</option>
+                <option value="gif">GIF متحرک</option>
+              </select>
+            </FieldLabel>
+            {orig.ambientMediaType && (
+              <FieldLabel htmlFor="orig-media-url" label="نشانی فایل رسانه">
+                <input
+                  id="orig-media-url"
+                  type="text"
+                  dir="ltr"
+                  value={orig.ambientMediaUrl || ''}
+                  onChange={(e) => {
+                    const url = e.target.value;
+                    updateCms((prev) => ({
+                      ...prev,
+                      originalPage: { ...prev.originalPage, ambientMediaUrl: url },
+                    }));
+                  }}
+                  placeholder="/media/originals.mp4"
+                  className="w-full h-10 rounded-[8px] border border-[#E5DDE1] bg-[#FCFAF8] px-3"
+                />
+              </FieldLabel>
+            )}
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                disabled={isSavingOriginalMedia}
+                onClick={() => void saveOriginalMedia()}
+                className="rounded-lg bg-[#9E1E5D] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              >
+                ذخیره رسانه باکس میانی
+              </button>
+            </div>
             <FieldLabel htmlFor="orig-bt" label="عنوان بنر میانی ضمانت اصالت">
               <input
                 id="orig-bt"

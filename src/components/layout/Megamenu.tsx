@@ -24,7 +24,7 @@ export const Megamenu: React.FC<DropdownProps> = ({
     availableCategories[0]?.slug || 'face-makeup'
   );
   const [isOpen, setIsOpen] = useState(false);
-  const menuPresence = useAnimatedPresence(isOpen, 190);
+  const menuPresence = useAnimatedPresence(isOpen, 300);
   const { navigate } = useRouter();
   const headerBottomOffset = isSticky
     ? '64px'
@@ -75,7 +75,7 @@ export const Megamenu: React.FC<DropdownProps> = ({
         <div
           aria-hidden="true"
           style={{ top: headerBottomOffset }}
-          className={`fixed inset-x-0 bottom-0 bg-black/40 z-30 pointer-events-none ${
+          className={`fixed inset-x-0 bottom-0 figma-backdrop z-30 pointer-events-none ${
             menuPresence.isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
           }`}
         />
@@ -90,7 +90,7 @@ export const Megamenu: React.FC<DropdownProps> = ({
         >
           <div
             className={`bg-white rounded-b-[20px] shadow-[0_20px_50px_rgba(23,21,23,0.16)] border-t border-[#F0EAEF] overflow-hidden flex min-h-[400px] ${
-              menuPresence.isExiting ? 'animate-modalOut' : 'animate-modalIn'
+              menuPresence.isExiting ? 'figma-menu-close' : 'figma-state-in'
             }`}
           >
             {/* Right Sidebar: Active Categories matching Mega Menu - Desktop.png */}
@@ -102,6 +102,7 @@ export const Megamenu: React.FC<DropdownProps> = ({
                     key={cat.id}
                     type="button"
                     onMouseEnter={() => setActiveCategorySlug(cat.slug)}
+                    onFocus={() => setActiveCategorySlug(cat.slug)}
                     onClick={() => handleCategoryClick(cat.slug)}
                     className={`w-full flex items-center gap-3 px-3.5 py-2 text-[13px] transition-all text-right ${
                       isActive
@@ -211,7 +212,7 @@ export const BrandsDropdown: React.FC<DropdownProps> = ({
   isSticky = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const brandsPresence = useAnimatedPresence(isOpen, 190);
+  const brandsPresence = useAnimatedPresence(isOpen, 300);
   const { brands, cms } = useStorefrontStore();
   const { path, navigate } = useRouter();
   const headerBottomOffset = isSticky
@@ -255,7 +256,7 @@ export const BrandsDropdown: React.FC<DropdownProps> = ({
         <div
           aria-hidden="true"
           style={{ top: headerBottomOffset }}
-          className={`fixed inset-x-0 bottom-0 bg-black/40 z-30 pointer-events-none ${
+          className={`fixed inset-x-0 bottom-0 figma-backdrop z-30 pointer-events-none ${
             brandsPresence.isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
           }`}
         />
@@ -270,7 +271,7 @@ export const BrandsDropdown: React.FC<DropdownProps> = ({
         >
           <div
             className={`bg-white rounded-b-[20px] shadow-[0_20px_50px_rgba(23,21,23,0.16)] border-t border-[#F0EAEF] px-6 py-7 space-y-6 ${
-              brandsPresence.isExiting ? 'animate-modalOut' : 'animate-modalIn'
+              brandsPresence.isExiting ? 'figma-menu-close' : 'figma-state-in'
             }`}
           >
             {/* Row 1: 5 Brands */}

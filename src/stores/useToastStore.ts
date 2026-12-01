@@ -30,14 +30,15 @@ interface ToastState {
     message: string,
     type?: ToastItem['type'],
     duration?: number,
-    subtitle?: string
+    subtitle?: string,
+    presentation?: ToastItem['presentation']
   ) => void;
   dismissToast: (id: string) => void;
 }
 
 export const useToastStore = create<ToastState>((set, get) => ({
   toasts: [],
-  showToast: (message, type = 'success', duration, subtitle) => {
+  showToast: (message, type = 'success', duration, subtitle, presentation) => {
     const id = Math.random().toString(36).substring(2, 9);
     const configuredDuration =
       duration ?? useStorefrontStore.getState().cms.rules.toastDurationMs ?? 4000;
@@ -45,6 +46,7 @@ export const useToastStore = create<ToastState>((set, get) => ({
       id,
       message,
       subtitle,
+      presentation,
       type,
       duration: configuredDuration,
       isExiting: false,

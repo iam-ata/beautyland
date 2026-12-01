@@ -62,7 +62,7 @@ export const StickyGlassHeader: React.FC<StickyGlassHeaderProps> = ({
       {sortPresence.shouldRender && (
         <div
           aria-hidden="true"
-          className={`hidden md:block fixed inset-0 bg-black/30 z-[45] ${
+          className={`hidden md:block fixed inset-0 figma-backdrop z-[45] ${
             sortPresence.isExiting ? 'animate-fadeOut pointer-events-none' : 'animate-fadeIn'
           }`}
           onClick={() => setIsSortOpen(false)}
@@ -75,7 +75,7 @@ export const StickyGlassHeader: React.FC<StickyGlassHeaderProps> = ({
             ? 'z-50 bg-white'
             : `z-30 ${
                 cms.rules.stickyFilterBlur
-                  ? 'bg-white/90 backdrop-blur-[12px]'
+                  ? 'figma-glass'
                   : 'bg-white'
               }`
         }`}
@@ -83,7 +83,7 @@ export const StickyGlassHeader: React.FC<StickyGlassHeaderProps> = ({
         {sortPresence.shouldRender && (
           <div
             aria-hidden="true"
-            className={`hidden md:block absolute inset-0 bg-black/30 z-10 ${
+            className={`hidden md:block absolute inset-0 figma-backdrop z-10 ${
               sortPresence.isExiting ? 'animate-fadeOut pointer-events-none' : 'animate-fadeIn'
             }`}
             onClick={() => setIsSortOpen(false)}
@@ -134,10 +134,10 @@ export const StickyGlassHeader: React.FC<StickyGlassHeaderProps> = ({
                 {/* Desktop/Tablet Popover Dropdown (Flush centered list matching sort popop - desktop.png) */}
                 {sortPresence.shouldRender && (
                   <div
-                    className={`hidden md:block absolute left-0 top-full mt-1 w-full min-w-[164px] bg-white rounded-b-[14px] rounded-t-[6px] border border-[#EAE2E6] shadow-[0_14px_34px_rgba(23,21,23,0.14)] py-2 z-50 ${
+                    className={`hidden md:block absolute left-0 top-full mt-1 w-[194px] bg-white rounded-b-[14px] rounded-t-[6px] border border-[#EAE2E6] shadow-[0_14px_34px_rgba(23,21,23,0.14)] py-2 z-50 ${
                       sortPresence.isExiting
-                        ? 'animate-modalOut pointer-events-none'
-                        : 'animate-modalIn'
+                        ? 'pointer-events-none invisible'
+                        : ''
                     }`}
                   >
                     {sortOptions.map((opt) => {

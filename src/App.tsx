@@ -62,7 +62,7 @@ export const App: React.FC = () => {
     if (path === '/' || path === '') {
       return <HomePage />;
     }
-    if (path === '/shop') {
+    if (path === '/shop' || path === '/search') {
       return <ShopPage />;
     }
     if (path.startsWith('/product/')) {
@@ -125,7 +125,7 @@ export const App: React.FC = () => {
       <SeoHeadManager />
       <div>
         {!isStandaloneScreen && <Header />}
-        <main>{renderCurrentPage()}</main>
+        <main className={isStandaloneScreen ? undefined : "storefront-main"}>{renderCurrentPage()}</main>
       </div>
 
       {!isStandaloneScreen && <Footer />}

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ContactSection } from '@/components/common/ContactSection';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
+import { prefersReducedMotion, scrollToFigmaTarget } from '@/utils/storefrontMotion';
 import { useRouter } from '@/context/RouterContext';
 
 interface CounterProps {
@@ -31,6 +32,10 @@ const ScrollCounter: React.FC<CounterProps> = ({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setStarted(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !started) {
@@ -45,6 +50,10 @@ const ScrollCounter: React.FC<CounterProps> = ({
 
   useEffect(() => {
     if (!started) return;
+    if (prefersReducedMotion()) {
+      setVal(target);
+      return;
+    }
     let frame = 0;
     const totalFrames = 40;
     const timer = setInterval(() => {
@@ -80,7 +89,7 @@ export const AboutPage: React.FC = () => {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToFigmaTarget(el, 64);
     }
   };
 

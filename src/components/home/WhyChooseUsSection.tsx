@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Award, Droplets, PhoneCall, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { prefersReducedMotion } from '@/utils/storefrontMotion';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 
 const ICON_MAP = {
@@ -14,10 +15,28 @@ const ICON_MAP = {
 export const WhyChooseUsSection: React.FC = () => {
   const { cms } = useStorefrontStore();
   const cfg = cms.whyChooseUs;
+  const section = useRef<HTMLElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (!section.current || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      setRevealed(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setRevealed(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.2 });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
       id="about"
+      ref={section}
       style={{ backgroundColor: cfg.bgColor || '#9E1E5D' }}
       className="w-full text-white mt-16 md:mt-24 overflow-clip"
     >
@@ -60,13 +79,15 @@ export const WhyChooseUsSection: React.FC = () => {
         </div>
 
         {/* Transparent Cutout Image Rising Flush from Bottom Center */}
-        <img
-          src={cfg.heroImage || '/dow-assets/benefits-perfume.webp'}
-          alt={cfg.title}
-          loading="lazy"
-          decoding="async"
-          className="pointer-events-none select-none absolute -z-10 bottom-0 left-1/2 -translate-x-1/2 w-[60%] sm:w-[38%] md:w-[34%] lg:w-[410px] max-h-[530px] object-contain object-bottom"
-        />
+        <div className="pointer-events-none select-none absolute -z-10 bottom-0 left-1/2 -translate-x-1/2 w-[60%] sm:w-[38%] md:w-[34%] min-[1100px]:w-[323px] min-[1100px]:h-[608px]">
+          <img
+            src={cfg.heroImage || '/dow-assets/benefits-perfume.webp'}
+            alt={cfg.title}
+            loading="lazy"
+            decoding="async"
+            className={`block w-full max-h-[608px] object-contain object-bottom min-[1100px]:h-full min-[1100px]:object-cover ${revealed ? 'figma-why-us-rise' : 'invisible'}`}
+          />
+        </div>
       </div>
     </section>
   );

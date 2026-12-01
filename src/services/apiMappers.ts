@@ -1,4 +1,5 @@
 import { resolveApiAssetUrl } from './apiClient';
+import { appearanceSections } from './cmsAppearance';
 import {
   AdminOrder,
   AdminPermission,
@@ -342,6 +343,7 @@ export function mapApiOrder(raw: Rec): AdminOrder {
 
   return {
     id: String(raw.id ?? raw.external_id ?? raw.order_number ?? ''),
+    userId: raw.user_id == null ? raw.user_id as null | undefined : String(raw.user_id),
     orderNumber: asStr(raw.order_number),
     createdAt: asStr(raw.shamsi_created_at, '1405/09/01'),
     createdAtIso: asStr(raw.iso_date, new Date().toISOString().slice(0, 10)),
@@ -623,9 +625,29 @@ export function mergeBootstrapCms(
 ): CmsConfig {
   const cms = apiCms ?? {};
   const brand = (cms.brandConfig && typeof cms.brandConfig === 'object' ? cms.brandConfig : {}) as Rec;
+  const identity = cms.siteIdentity && typeof cms.siteIdentity === 'object' ? cms.siteIdentity as Rec : {};
+  const siteSettings = identity.siteSettings ?? cms.siteSettings;
+  const appearance: Rec = {};
+  Object.entries(appearanceSections).forEach(([section, keys]) => {
+    const saved = cms[`appearance-${section}`];
+    if (!saved || typeof saved !== 'object') return;
+    for (const key of keys) {
+      const value = (saved as Rec)[key];
+      if (value !== null && value !== undefined) appearance[key] = value;
+    }
+  });
 
-  const rawSections = Array.isArray(cms.homeSections) ? (cms.homeSections as Rec[]) : [];
-  const mergedHomeSections = base.homeSections.map((defSec) => {
+  const homeSettings = appearance.homeSections ?? cms.homeSections;
+  const rawSections = Array.isArray(homeSettings) ? (homeSettings.filter(s => s && typeof s === 'object') as Rec[]) : [];
+  const defaultOrder = [...base.homeSections].sort((a, b) => {
+    if (!Array.isArray(appearance.homeSections)) return 0;
+    const rank = (id: string) => {
+      const index = rawSections.findIndex(section => section.id === id);
+      return index < 0 ? rawSections.length : index;
+    };
+    return rank(a.id) - rank(b.id);
+  });
+  const mergedHomeSections = defaultOrder.map((defSec) => {
     const matched = rawSections.find((s) => s.id === defSec.id);
     if (!matched) return defSec;
     return {
@@ -636,12 +658,16 @@ export function mergeBootstrapCms(
       subtitle: asStr(matched.subtitle) || defSec.subtitle,
       ctaText: asStr(matched.ctaText) || defSec.ctaText,
       ctaLink: asStr(matched.ctaLink) || defSec.ctaLink,
+      itemLimit: asNum(matched.itemLimit, defSec.itemLimit ?? 0) || defSec.itemLimit,
     };
   });
 
-  const rawSlides = Array.isArray(cms.heroSlides) ? (cms.heroSlides as Rec[]) : [];
+  const slideSettings = appearance.heroSlides ?? cms.heroSlides;
+  const rawSlides = Array.isArray(slideSettings) ? (slideSettings.filter(s => s && typeof s === 'object') as Rec[]) : [];
+  const isLegacySeedSlide = rawSlides.length === 1 && rawSlides[0]?.id === 'slide-1' &&
+    rawSlides[0].title === 'روتین درخشان پوست شیشه‌ای' && rawSlides[0].image === '/dow-assets/hero-care.webp';
   const mergedSlides =
-    rawSlides.length > 0 && rawSlides.every((s) => typeof s.title === 'string' && typeof s.image === 'string')
+    !isLegacySeedSlide && rawSlides.length > 0 && rawSlides.every((s) => typeof s.title === 'string' && typeof s.image === 'string')
       ? rawSlides.map((s, idx) => ({
           ...(base.heroSlides[idx] ?? base.heroSlides[0]),
           id: asStr(s.id, `slide-${idx + 1}`),
@@ -652,8 +678,9 @@ export function mergeBootstrapCms(
           ctaText: asStr(s.ctaText, 'مشاهده محصولات'),
           link: asStr(s.link, asStr(s.ctaLink, '/shop')),
           bgColor: asStr(s.bgColor, base.heroSlides[idx]?.bgColor ?? '#FFF5F8'),
+          openInNewTab: typeof s.openInNewTab === 'boolean' ? s.openInNewTab : undefined,
         }))
-      : base.heroSlides;
+      : Array.isArray(appearance.heroSlides) && rawSlides.length === 0 ? [] : base.heroSlides;
 
   const maintRaw = cms.maintenanceMode;
   const maintEnabled =
@@ -663,21 +690,35 @@ export function mergeBootstrapCms(
         ? Boolean((maintRaw as Rec).enabled ?? (maintRaw as Rec).value)
         : Boolean(apiRules?.maintenanceMode);
 
+  const originalMedia = cms.originalPanelMedia && typeof cms.originalPanelMedia === 'object'
+    ? cms.originalPanelMedia as Rec
+    : null;
+
   return {
     ...base,
-    siteName: asStr(cms.siteName, asStr(brand.brandName, base.siteName)),
-    logoUrl: asStr(cms.logoUrl, base.logoUrl),
+    ...(appearance as Partial<CmsConfig>),
+    siteName: asStr(identity.siteName, asStr(cms.siteName, asStr(brand.brandName, base.siteName))),
+    logoUrl: asStr(identity.logoUrl, asStr(cms.logoUrl, base.logoUrl)),
     siteSettings: {
       ...(base.siteSettings ?? {}),
-      ...(cms.siteSettings && typeof cms.siteSettings === 'object' ? (cms.siteSettings as Partial<CmsConfig['siteSettings']>) : {}),
       siteTagline: asStr(brand.brandTagline, base.siteSettings?.siteTagline ?? ''),
+      ...(siteSettings && typeof siteSettings === 'object' ? (siteSettings as Partial<CmsConfig['siteSettings']>) : {}),
     } as CmsConfig['siteSettings'],
     footer: {
       ...base.footer,
       ...(cms.footer && typeof cms.footer === 'object' ? (cms.footer as Partial<CmsConfig['footer']>) : {}),
       phone: asStr(brand.supportPhone, base.footer.phone),
+      ...(appearance.footer && typeof appearance.footer === 'object' ? appearance.footer as Partial<CmsConfig['footer']> : {}),
     },
     homeSections: mergedHomeSections,
+    originalPage: {
+      ...base.originalPage,
+      ...(originalMedia ? {
+        ambientImage: asStr(originalMedia.poster) || base.originalPage.ambientImage,
+        ambientMediaUrl: asStr(originalMedia.url),
+        ambientMediaType: originalMedia.type === 'video' || originalMedia.type === 'gif' ? originalMedia.type : undefined,
+      } : {}),
+    },
     heroSlides: mergedSlides,
     maintenanceMode: {
       ...base.maintenanceMode,

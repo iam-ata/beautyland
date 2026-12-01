@@ -15,7 +15,7 @@ import { toFa } from '@/utils/formatters';
 /* Exact outline SVG icons matching FILE SAMPLES/Icons & Header.png (32px, thin 1.15 stroke) */
 const SearchIconSvg = () => (
   <svg
-    className="w-7 h-7 md:w-[30px] md:h-[30px] stroke-current fill-none"
+    className="w-8 h-8 stroke-current fill-none"
     viewBox="0 0 24 24"
     strokeWidth={1.15}
     strokeLinecap="round"
@@ -28,7 +28,7 @@ const SearchIconSvg = () => (
 
 const CartIconSvg = () => (
   <svg
-    className="w-7 h-7 md:w-[30px] md:h-[30px] stroke-current fill-none"
+    className="w-8 h-8 stroke-current fill-none"
     viewBox="0 0 24 24"
     strokeWidth={1.15}
     strokeLinecap="round"
@@ -42,7 +42,7 @@ const CartIconSvg = () => (
 
 const UserIconSvg = () => (
   <svg
-    className="w-7 h-7 md:w-[30px] md:h-[30px] stroke-current fill-none"
+    className="w-8 h-8 stroke-current fill-none"
     viewBox="0 0 24 24"
     strokeWidth={1.15}
     strokeLinecap="round"
@@ -157,7 +157,7 @@ export const Header: React.FC = () => {
   return (
     <>
       {/* 1. Simple Top Header Version (WITH Logo) */}
-      <header className="w-full relative z-40 bg-white">
+      <header className="w-full relative z-40 bg-white" data-storefront-header>
         {/* Top Berry Announcement Strip (CMS Controlled) */}
         {cms.announcement.enabled && (
           <div
@@ -181,7 +181,7 @@ export const Header: React.FC = () => {
         <div className="border-b border-[#EFEAEF]">
           <div className="figma-header-container relative">
             {/* Row 1: Search (Right), Logo (Center), Cart & Auth (Left) */}
-            <div className="h-[72px] md:h-[79px] grid grid-cols-3 items-center gap-3">
+            <div className="h-[72px] md:h-[78px] grid grid-cols-3 items-center gap-3">
               {/* Right Side: Search Trigger */}
               <div className="flex items-center justify-start gap-2">
                 <button
@@ -233,7 +233,7 @@ export const Header: React.FC = () => {
                 >
                   <div className="relative">
                     <CartIconSvg />
-                    <span className="absolute -top-1 -left-1.5 bg-[#08794C] text-white text-[11px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center leading-none">
+                    <span className="absolute -top-1 -right-1 bg-[#2BBF7D] text-white text-[11px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center leading-none">
                       {toFa(cartItemCount)}
                     </span>
                   </div>
@@ -291,7 +291,7 @@ export const Header: React.FC = () => {
             {/* Center: Nav Links WITHOUT Logo */}
             <nav
               aria-label="منوی چسبان"
-              className="hidden md:flex items-center justify-center gap-4 md:gap-6 lg:gap-9 h-full"
+              className="hidden md:flex items-center justify-center gap-2 min-[900px]:gap-4 lg:gap-9 h-full"
             >
               {renderNavItems(true)}
             </nav>
@@ -306,7 +306,7 @@ export const Header: React.FC = () => {
                 title={cms.headerUi.cartLabel}
               >
                 <CartIconSvg />
-                <span className="absolute -top-0.5 -left-1 bg-[#08794C] text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center leading-none">
+                <span className="absolute -top-0.5 -right-1 bg-[#2BBF7D] text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center leading-none">
                   {toFa(cartItemCount)}
                 </span>
               </button>

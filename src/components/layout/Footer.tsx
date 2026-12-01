@@ -1,3 +1,4 @@
+import { scrollToFigmaTarget } from '@/utils/storefrontMotion';
 import React from 'react';
 import {
   MapPin,
@@ -24,7 +25,7 @@ export const Footer: React.FC = () => {
 
   // Designer Comment 38: "با کلیک به ابتدای صفحه منتقل شود"
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToFigmaTarget(document.documentElement);
   };
 
   return (

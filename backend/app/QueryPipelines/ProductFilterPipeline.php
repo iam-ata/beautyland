@@ -13,6 +13,16 @@ use Illuminate\Support\Facades\DB;
 
 final class ProductFilterPipeline
 {
+    private const CATEGORY_ALIASES = [
+        'face-makeup' => 'makeup',
+        'eye-makeup' => 'eyebrow-eye',
+        'body-care' => 'body',
+        'hygiene' => 'personal-care',
+        'fragrance' => 'perfume',
+        'mother-child' => 'mother-baby',
+        'nails' => 'nail-polish',
+    ];
+
     /**
      * @param  array<string, mixed>  $filters
      * @return Builder<Product>
@@ -33,8 +43,13 @@ final class ProductFilterPipeline
             $query = $this->resolveSearchDriver()->applySearch($query, $q);
         }
 
-        if (isset($filters['category']) && is_string($filters['category']) && $filters['category'] !== '' && $filters['category'] !== 'all') {
-            $query->where('category_slug', trim($filters['category']));
+        $categories = array_values(array_diff($this->parseCsvOrArray($filters['category'] ?? null), ['all']));
+        if ($categories !== []) {
+            $aliases = self::CATEGORY_ALIASES + array_flip(self::CATEGORY_ALIASES);
+            $query->whereIn('category_slug', array_unique(array_merge($categories, array_map(
+                static fn (string $category): string => $aliases[$category] ?? $category,
+                $categories
+            ))));
         }
 
         if (isset($filters['sub']) && is_string($filters['sub']) && $filters['sub'] !== '') {
@@ -72,7 +87,50 @@ final class ProductFilterPipeline
 
         $skinTypes = $this->parseCsvOrArray($filters['skin_type'] ?? null);
         if ($skinTypes !== []) {
-            $this->applyJsonContainsAny($query, 'skin_types', $skinTypes);
+            $this->applyJsonContainsAny($query, 'skin_types', [...$skinTypes, 'انواع پوست']);
+        }
+
+        $fragranceNotes = $this->parseCsvOrArray($filters['fragrance_note'] ?? null);
+        if ($fragranceNotes !== []) {
+            $this->applyJsonContainsAny($query, 'fragrance_notes', $fragranceNotes);
+        }
+
+        $audience = $filters['audience'] ?? null;
+        if ($audience === 'آقایان') {
+            $query->where(static function (Builder $sub): void {
+                $sub->where('sub_category_slug', 'men-perfume')
+                    ->orWhere('title', 'like', '%مردانه%')
+                    ->orWhere('description', 'like', '%مردانه%');
+            });
+        } elseif ($audience === 'بانوان') {
+            $query->where(static function (Builder $sub): void {
+                $sub->whereNull('sub_category_slug')->orWhere('sub_category_slug', '!=', 'men-perfume');
+            })->where('title', 'not like', '%مردانه%');
+        }
+
+        $color = isset($filters['color']) && is_string($filters['color']) ? trim($filters['color']) : '';
+        if ($color !== '') {
+            $keyword = '%'.$color.'%';
+            $query->where(static function (Builder $sub) use ($keyword): void {
+                $sub->where('title', 'like', $keyword)
+                    ->orWhere('short_description', 'like', $keyword)
+                    ->orWhereHas('shades', static fn (Builder $shade) => $shade
+                        ->where('name', 'like', $keyword)->orWhere('undertone', 'like', $keyword));
+            });
+        }
+
+        $volume = isset($filters['volume']) && is_string($filters['volume']) ? trim($filters['volume']) : '';
+        if ($volume !== '') {
+            $latin = strtr($volume, array_combine(preg_split('//u', '۰۱۲۳۴۵۶۷۸۹', -1, PREG_SPLIT_NO_EMPTY) ?: [], range(0, 9)));
+            $digits = preg_replace('/[^0-9]/', '', $latin) ?? '';
+            if ($digits !== '') {
+                $persian = strtr($digits, array_combine(range(0, 9), preg_split('//u', '۰۱۲۳۴۵۶۷۸۹', -1, PREG_SPLIT_NO_EMPTY) ?: []));
+                $query->where(static function (Builder $sub) use ($digits, $persian): void {
+                    $sub->where('title', 'like', '%'.$digits.'%')->orWhere('title', 'like', '%'.$persian.'%')
+                        ->orWhereHas('volumes', static fn (Builder $option) => $option
+                            ->where('size', 'like', '%'.$digits.'%')->orWhere('size', 'like', '%'.$persian.'%'));
+                });
+            }
         }
 
         $undertone = isset($filters['undertone']) && is_string($filters['undertone']) ? trim($filters['undertone']) : '';
@@ -202,6 +260,7 @@ final class ProductFilterPipeline
                 } elseif ($driver === 'pgsql') {
                     $allowedColumn = match ($column) {
                         'skin_types' => 'skin_types',
+                        'fragrance_notes' => 'fragrance_notes',
                         default => 'skin_types',
                     };
                     $sub->orWhereRaw('CAST('.$allowedColumn.' AS TEXT) LIKE ?', ['%"'.$cleanVal.'"%']);

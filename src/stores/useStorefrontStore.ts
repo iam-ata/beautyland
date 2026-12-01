@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
+  ApiError,
   apiRequest,
   createIdempotencyKey,
+  getStoredToken,
   isApiEnabled,
 } from '@/services/apiClient';
 import {
@@ -698,6 +700,8 @@ const unwrapList = <T = Record<string, unknown>>(res: unknown): T[] => {
 
 const isNumericId = (id: string | undefined): boolean => Boolean(id && /^\d+$/.test(id));
 
+let adminHydration: { token: string | null; pending: Promise<void> } | undefined;
+
 const runApiSync = (fn: () => Promise<unknown>): void => {
   if (!isApiEnabled()) return;
   void fn().catch(() => {
@@ -808,82 +812,93 @@ export const useStorefrontStore = create<StorefrontState>()(
         }));
       },
 
-      hydrateAdminFromApi: async () => {
-        if (!isApiEnabled()) return;
-        const requests = await Promise.allSettled([
-          apiRequest<unknown>('/admin/products?per_page=100'),
-          apiRequest<unknown>('/admin/categories'),
-          apiRequest<unknown>('/admin/brands'),
-          apiRequest<unknown>('/admin/coupons'),
-          apiRequest<unknown>('/admin/orders?per_page=100'),
-          apiRequest<unknown>('/admin/ledger?per_page=100'),
-          apiRequest<unknown>('/admin/posts?per_page=100'),
-          apiRequest<unknown>('/admin/pages'),
-          apiRequest<unknown>('/admin/cta-templates'),
-          apiRequest<unknown>('/admin/media?per_page=100'),
-          apiRequest<unknown>('/admin/reviews'),
-          apiRequest<unknown>('/admin/inbox'),
-          apiRequest<unknown>('/admin/questions'),
-          apiRequest<unknown>('/admin/stock-alerts'),
-          apiRequest<unknown>('/admin/forms'),
-          apiRequest<unknown>('/admin/form-submissions'),
-          apiRequest<unknown>('/admin/webhooks'),
-          apiRequest<unknown>('/admin/users'),
-          apiRequest<unknown>('/admin/seo/redirects'),
-        ]);
+      hydrateAdminFromApi: () => {
+        if (!isApiEnabled()) return Promise.resolve();
+        const token = getStoredToken();
+        if (adminHydration?.token === token) return adminHydration.pending;
+        const load = async () => {
+          const requests = await Promise.allSettled([
+            apiRequest<unknown>('/admin/products?per_page=100'),
+            apiRequest<unknown>('/admin/categories'),
+            apiRequest<unknown>('/admin/brands'),
+            apiRequest<unknown>('/admin/coupons'),
+            apiRequest<unknown>('/admin/orders?per_page=100'),
+            apiRequest<unknown>('/admin/ledger?per_page=100'),
+            apiRequest<unknown>('/admin/posts?per_page=100'),
+            apiRequest<unknown>('/admin/pages'),
+            apiRequest<unknown>('/admin/cta-templates'),
+            apiRequest<unknown>('/admin/media?per_page=100'),
+            apiRequest<unknown>('/admin/reviews'),
+            apiRequest<unknown>('/admin/inbox'),
+            apiRequest<unknown>('/admin/questions'),
+            apiRequest<unknown>('/admin/stock-alerts'),
+            apiRequest<unknown>('/admin/forms'),
+            apiRequest<unknown>('/admin/form-submissions'),
+            apiRequest<unknown>('/admin/webhooks'),
+            apiRequest<unknown>('/admin/users'),
+            apiRequest<unknown>('/admin/seo/redirects'),
+          ]);
 
-        const val = (idx: number) =>
-          requests[idx].status === 'fulfilled' ? requests[idx].value : null;
+          if (token !== getStoredToken()) return;
 
-        set((state) => {
-          const prodList = val(0) ? unwrapList<Record<string, unknown>>(val(0)).map(mapApiProduct) : null;
-          const catList = val(1) ? unwrapList<Record<string, unknown>>(val(1)).map(mapApiCategory) : null;
-          const brandList = val(2) ? unwrapList<Record<string, unknown>>(val(2)).map(mapApiBrand) : null;
-          const couponList = val(3) ? unwrapList<Record<string, unknown>>(val(3)).map(mapApiCoupon) : null;
-          const orderList = val(4) ? unwrapList<Record<string, unknown>>(val(4)).map(mapApiOrder) : null;
-          const ledgerList = val(5) ? unwrapList<Record<string, unknown>>(val(5)).map(mapApiLedger) : null;
-          const postList = val(6) ? unwrapList<Record<string, unknown>>(val(6)).map(mapApiBlogPost) : null;
-          const pageList = val(7) ? unwrapList<Record<string, unknown>>(val(7)).map(mapApiPage) : null;
-          const ctaList = val(8) ? unwrapList<Record<string, unknown>>(val(8)).map(mapApiCta) : null;
-          const mediaList = val(9) ? unwrapList<Record<string, unknown>>(val(9)).map(mapApiMediaAsset) : null;
-          const revList = val(10) ? unwrapList<Record<string, unknown>>(val(10)).map(mapApiReview) : null;
-          const inboxList = val(11) ? unwrapList<Record<string, unknown>>(val(11)).map(mapApiContact) : null;
-          const qList = val(12) ? unwrapList<Record<string, unknown>>(val(12)).map(mapApiQuestion) : null;
-          const alertList = val(13) ? unwrapList<Record<string, unknown>>(val(13)).map(mapApiStockAlert) : null;
-          const hookList = val(16) ? unwrapList<Record<string, unknown>>(val(16)).map(mapApiWebhook) : null;
-          const userList = val(17) ? unwrapList<Record<string, unknown>>(val(17)).map(mapApiUserToManagedUser) : null;
-          const redirectRaw = val(18) ? unwrapList<Record<string, unknown>>(val(18)) : null;
+          const val = (idx: number) =>
+            requests[idx].status === 'fulfilled' ? requests[idx].value : null;
 
-          return {
-            products: prodList && prodList.length > 0 ? prodList : state.products,
-            categories: catList ?? state.categories,
-            brands: brandList ?? state.brands,
-            coupons: couponList ?? state.coupons,
-            orders: orderList ?? state.orders,
-            ledgerEntries: ledgerList ?? state.ledgerEntries,
-            blogPosts: postList ?? state.blogPosts,
-            customPages: pageList ?? state.customPages,
-            ctaTemplates: ctaList ?? state.ctaTemplates,
-            mediaAssets: mediaList ?? state.mediaAssets,
-            reviews: revList ?? state.reviews,
-            contactSubmissions: inboxList ?? state.contactSubmissions,
-            productQuestions: qList ?? state.productQuestions,
-            stockAlerts: alertList ?? state.stockAlerts,
-            webhooks: hookList ?? state.webhooks,
-            managedUsers: userList ?? state.managedUsers,
-            seo: redirectRaw
-              ? {
-                  ...state.seo,
-                  redirects: redirectRaw.map((r) => ({
-                    id: String(r.id ?? r.external_id ?? ''),
-                    from: String(r.from_path ?? ''),
-                    to: String(r.to_path ?? ''),
-                    active: Boolean(r.active ?? true),
-                  })),
-                }
-              : state.seo,
-          };
+          set((state) => {
+            const prodList = val(0) ? unwrapList<Record<string, unknown>>(val(0)).map(mapApiProduct) : null;
+            const catList = val(1) ? unwrapList<Record<string, unknown>>(val(1)).map(mapApiCategory) : null;
+            const brandList = val(2) ? unwrapList<Record<string, unknown>>(val(2)).map(mapApiBrand) : null;
+            const couponList = val(3) ? unwrapList<Record<string, unknown>>(val(3)).map(mapApiCoupon) : null;
+            const orderList = val(4) ? unwrapList<Record<string, unknown>>(val(4)).map(mapApiOrder) : null;
+            const ledgerList = val(5) ? unwrapList<Record<string, unknown>>(val(5)).map(mapApiLedger) : null;
+            const postList = val(6) ? unwrapList<Record<string, unknown>>(val(6)).map(mapApiBlogPost) : null;
+            const pageList = val(7) ? unwrapList<Record<string, unknown>>(val(7)).map(mapApiPage) : null;
+            const ctaList = val(8) ? unwrapList<Record<string, unknown>>(val(8)).map(mapApiCta) : null;
+            const mediaList = val(9) ? unwrapList<Record<string, unknown>>(val(9)).map(mapApiMediaAsset) : null;
+            const revList = val(10) ? unwrapList<Record<string, unknown>>(val(10)).map(mapApiReview) : null;
+            const inboxList = val(11) ? unwrapList<Record<string, unknown>>(val(11)).map(mapApiContact) : null;
+            const qList = val(12) ? unwrapList<Record<string, unknown>>(val(12)).map(mapApiQuestion) : null;
+            const alertList = val(13) ? unwrapList<Record<string, unknown>>(val(13)).map(mapApiStockAlert) : null;
+            const hookList = val(16) ? unwrapList<Record<string, unknown>>(val(16)).map(mapApiWebhook) : null;
+            const userList = val(17) ? unwrapList<Record<string, unknown>>(val(17)).map(mapApiUserToManagedUser) : null;
+            const redirectRaw = val(18) ? unwrapList<Record<string, unknown>>(val(18)) : null;
+
+            return {
+              products: prodList && prodList.length > 0 ? prodList : state.products,
+              categories: catList ?? state.categories,
+              brands: brandList ?? state.brands,
+              coupons: couponList ?? state.coupons,
+              orders: orderList ?? state.orders,
+              ledgerEntries: ledgerList ?? state.ledgerEntries,
+              blogPosts: postList ?? state.blogPosts,
+              customPages: pageList ?? state.customPages,
+              ctaTemplates: ctaList ?? state.ctaTemplates,
+              mediaAssets: mediaList ?? state.mediaAssets,
+              reviews: revList ?? state.reviews,
+              contactSubmissions: inboxList ?? state.contactSubmissions,
+              productQuestions: qList ?? state.productQuestions,
+              stockAlerts: alertList ?? state.stockAlerts,
+              webhooks: hookList ?? state.webhooks,
+              managedUsers: userList ?? state.managedUsers,
+              seo: redirectRaw
+                ? {
+                    ...state.seo,
+                    redirects: redirectRaw.map((r) => ({
+                      id: String(r.id ?? r.external_id ?? ''),
+                      from: String(r.from_path ?? ''),
+                      to: String(r.to_path ?? ''),
+                      active: Boolean(r.active ?? true),
+                    })),
+                  }
+                : state.seo,
+            };
+          });
+        };
+        const pending = load().finally(() => {
+          if (adminHydration?.pending === pending) adminHydration = undefined;
         });
+        adminHydration = { token, pending };
+        return pending;
       },
 
       submitOrderViaApi: async (payload) => {
@@ -936,10 +951,15 @@ export const useStorefrontStore = create<StorefrontState>()(
       },
 
       verifySandboxPayment: async (gatewayCode, authority) => {
-        const res = await apiRequest<{ order: Record<string, unknown> }>(
+        const res = await apiRequest<{ verified: boolean; message?: string; order: Record<string, unknown> }>(
           `/payments/callback/${encodeURIComponent(gatewayCode)}?authority=${encodeURIComponent(authority)}&status=OK`
         );
-        const mappedOrder = mapApiOrder(res.order);
+        if (!res.verified) throw new ApiError(422, { detail: res.message || 'پرداخت تایید نشد.' });
+        const receipt = mapApiOrder(res.order);
+        const current = get().lastPlacedOrder;
+        const mappedOrder = current?.orderNumber === receipt.orderNumber
+          ? { ...current, total: receipt.total, status: receipt.status, settlementStatus: receipt.settlementStatus }
+          : receipt;
         set((state) => ({
           lastPlacedOrder: mappedOrder,
           orders: [mappedOrder, ...state.orders.filter((o) => o.orderNumber !== mappedOrder.orderNumber)],

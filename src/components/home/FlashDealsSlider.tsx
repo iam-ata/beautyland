@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { isEntityPublished } from '@/services/scheduler';
 import { ProductCard } from '@/components/shop/ProductCard';
+import { scrollOneCard } from '@/utils/storefrontMotion';
 import { toFa } from '@/utils/formatters';
 
 export const FlashDealsSlider: React.FC = () => {
@@ -42,13 +43,7 @@ export const FlashDealsSlider: React.FC = () => {
   // Designer Comment 39: "با زدن دکمه ها، یک کارت جابجا شود"
   const slideOneCard = (dir: 'prev' | 'next') => {
     setActiveControl(dir);
-    if (!sliderRef.current) return;
-    const cardEl = sliderRef.current.querySelector('[data-offer-card]') as HTMLElement | null;
-    const step = cardEl ? cardEl.offsetWidth + 24 : 300;
-    sliderRef.current.scrollBy({
-      left: dir === 'next' ? -step : step,
-      behavior: 'smooth',
-    });
+    scrollOneCard(sliderRef.current, dir);
   };
 
   return (

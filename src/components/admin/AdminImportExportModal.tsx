@@ -10,6 +10,8 @@ import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useOpsActivityStore } from '@/stores/useOpsActivityStore';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useToastStore } from '@/stores/useToastStore';
+import { ApiError, apiRequest, isApiEnabled } from '@/services/apiClient';
+import { mapApiProduct, mapApiProductToPayload } from '@/services/apiMappers';
 import {
   ENTITY_LABELS,
   EntityExportKind,
@@ -86,6 +88,9 @@ export const AdminImportExportWorkbench: React.FC<{
   const [conflictMode, setConflictMode] =
     useState<ImportConflictMode>('update_matching');
   const [rawImportText, setRawImportText] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const remote = isApiEnabled();
 
   const datasetByKind = useMemo((): unknown[] => {
     switch (entity) {
@@ -215,9 +220,51 @@ export const AdminImportExportWorkbench: React.FC<{
     reader.readAsText(file, 'utf-8');
   };
 
-  const handleCommitImport = () => {
+  const handleCommitImport = async () => {
     if (!preview || preview.validRows.length === 0) {
       showToast('هیچ ردیف معتبری برای ورود وجود ندارد.', 'warning');
+      return;
+    }
+
+    if (remote) {
+      if (entity !== 'products' || preview.validRows.length > 50) {
+        showToast('ورود اطلاعات از سرور برای حداکثر ۵۰ محصول در هر فایل فعال است.', 'warning');
+        return;
+      }
+      const failures: string[] = [];
+      let written = 0;
+      setImporting(true);
+      setServerErrors([]);
+      let current = products;
+      try {
+        for (const row of preview.validRows) {
+          const merged = applyEntityImport('products', current, { ...preview, validRows: [row] }, conflictMode);
+          const candidate = merged.find(product => !current.includes(product));
+          if (!candidate) continue;
+          const category = categories.find(item => item.slug === candidate.categorySlug);
+          const brand = brands.find(item => item.name === candidate.brand);
+          try {
+            if (!category || !Number(category.id)) throw new Error('دسته‌بندی محصول در سرور پیدا نشد.');
+            const existing = current.find(product => product.id === candidate.id);
+            const path = existing ? `/admin/products/${encodeURIComponent(existing.id)}` : '/admin/products';
+            const saved = mapApiProduct(await apiRequest<Record<string, unknown>>(path, {
+              method: existing ? 'PUT' : 'POST',
+              body: mapApiProductToPayload(candidate, Number(category.id), Number(brand?.id) || null),
+            }));
+            current = existing ? current.map(product => product.id === existing.id ? saved : product) : [saved, ...current];
+            written += 1;
+          } catch (cause) {
+            const detail = cause instanceof ApiError || cause instanceof Error ? cause.message : 'ذخیره محصول انجام نشد.';
+            failures.push(`${toFa(row.rowIndex)} · ${row.matchKey} · ${detail}`);
+          }
+        }
+        await useStorefrontStore.getState().hydrateAdminFromApi();
+        setServerErrors(failures);
+        showToast(`${toFa(written)} محصول ذخیره شد. ${toFa(failures.length)} ردیف ناموفق.`, failures.length ? 'warning' : 'success');
+        if (!failures.length) onComplete?.();
+      } finally {
+        setImporting(false);
+      }
       return;
     }
 
@@ -532,18 +579,27 @@ export const AdminImportExportWorkbench: React.FC<{
                     </ul>
                   )}
 
+                  {serverErrors.length > 0 && (
+                    <ul aria-label="ردیف‌های ذخیره‌نشده" className="space-y-1 break-words text-xs text-[#B91C1C]">
+                      {serverErrors.map(error => <li key={error}>{error}</li>)}
+                    </ul>
+                  )}
+
                   {preview.validRows.length > 0 && (
-                    <div className="flex items-center justify-between pt-2 border-t border-[#F2ECEF]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F2ECEF]">
                       <span className="inline-flex items-center gap-1.5 text-[11px] text-[#08794C] font-bold">
                         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>ستون‌ها آماده اعمال در دیتابیس محلی هستند.</span>
+                        <span>{remote
+                          ? entity === 'products' ? 'با تایید، هر ردیف جداگانه در سرور ذخیره می‌شود.' : 'ورود این نوع داده هنوز از سرور پشتیبانی نمی‌شود.'
+                          : 'ستون‌ها آماده اعمال در پیش‌نمایش هستند.'}</span>
                       </span>
                       <button
                         type="button"
                         onClick={handleCommitImport}
+                        disabled={importing || (remote && entity !== 'products')}
                         className="min-h-[38px] px-4 rounded-[8px] bg-[#08794C] hover:bg-[#06603C] text-white font-bold"
                       >
-                        تایید و اعمال نهایی ({toFa(preview.validRows.length)})
+                        {importing ? 'در حال ذخیره در سرور…' : `تایید و اعمال نهایی (${toFa(preview.validRows.length)})`}
                       </button>
                     </div>
                   )}

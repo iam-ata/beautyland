@@ -146,7 +146,10 @@ final class CustomerJourneyE2ETest extends TestCase
         $verifyPay->assertOk()
             ->assertJsonPath('data.verified', true)
             ->assertJsonPath('data.order.status', 'processing')
-            ->assertJsonPath('data.order.settlement_status', 'settled');
+            ->assertJsonPath('data.order.settlement_status', 'settled')
+            ->assertJsonMissingPath('data.order.mobile')
+            ->assertJsonMissingPath('data.order.address')
+            ->assertJsonMissingPath('data.order.email');
 
         $shade->refresh();
         $this->assertSame(0, $shade->reserved_stock);

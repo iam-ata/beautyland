@@ -28,8 +28,7 @@ export const RelatedProducts: React.FC<RelatedProductsProps> = ({
       (p) =>
         isEntityPublished(p) &&
         p.id !== currentProduct.id &&
-        (p.categorySlug === currentProduct.categorySlug ||
-          p.subCategorySlug === currentProduct.subCategorySlug)
+        p.categorySlug === currentProduct.categorySlug
     )
   ).slice(0, 6);
 

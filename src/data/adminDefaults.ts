@@ -131,7 +131,7 @@ export const INITIAL_CMS: CmsConfig = {
       kicker: 'کالکشن جدید',
       title: 'زیبایی را با ظرافتی متفاوت تجربه کنید',
       description: 'منتخبی از برترین محصولات زیبایی، برای کسانی که بهترین‌ها را انتخاب می‌کنند.',
-      image: '/dow-assets/hero.webp',
+      image: '/dow-assets/figma-hero-1.jpg',
       ctaText: 'محصولات جدید',
       link: '/shop',
       bgColor: '#F0E3DB',
@@ -141,7 +141,7 @@ export const INITIAL_CMS: CmsConfig = {
       kicker: 'زیبایی بی‌انتها',
       title: 'زیبایی خودت را با انتخابی متفاوت به نمایش بگذار',
       description: 'مجموعه‌ای از محصولات آرایشی جذاب و باکیفیت برای خلق زیبایی منحصربه‌فرد شما.',
-      image: '/dow-assets/hero-green.webp',
+      image: '/dow-assets/figma-hero-2.jpg',
       ctaText: 'محصولات جدید',
       link: '/shop?category=face-makeup',
       bgColor: '#EFF1F0',
@@ -151,7 +151,7 @@ export const INITIAL_CMS: CmsConfig = {
       kicker: 'مراقبت هوشمندانه',
       title: 'پوستی شاداب و درخشان با مراقبتی اصولی',
       description: 'با انتخاب محصولات مراقبت از پوست، طراوت و شادابی را به روتین روزانه خود اضافه کنید.',
-      image: '/dow-assets/hero-care.webp',
+      image: '/dow-assets/figma-hero-3.jpg',
       ctaText: 'محصولات مراقبت پوست',
       link: '/shop?category=skincare',
       bgColor: '#EDE2DD',
@@ -161,7 +161,7 @@ export const INITIAL_CMS: CmsConfig = {
       kicker: 'امضای ماندگار شما',
       title: 'با رایحه‌ای خاص، همیشه به‌یادماندنی باشید',
       description: 'مجموعه‌ای از عطرهای جذاب و ماندگار برای سلیقه‌های متفاوت و لحظات خاص زندگی.',
-      image: '/dow-assets/hero-botanical.webp',
+      image: '/dow-assets/figma-hero-4.jpg',
       ctaText: 'مشاهده عطرها',
       link: '/shop?category=fragrance',
       bgColor: '#F4F5F7',
@@ -285,7 +285,7 @@ export const INITIAL_CMS: CmsConfig = {
     tipaxCost: 160000,
     toastDurationMs: 4000,
     rotateGuaranteeBadge: true,
-    heroAutoplayMs: 6000,
+    heroAutoplayMs: 5000,
   },
   headerNav: [
     { id: 'nav-home', label: 'خانه', url: '/', visible: true },
@@ -353,7 +353,7 @@ export const INITIAL_CMS: CmsConfig = {
   whyChooseUs: {
     kickerEn: 'Why Choose Us',
     title: 'چرا کاربران، بیوتی لند را انتخاب می‌کنند؟',
-    bgColor: '#9E1E5D',
+    bgColor: '#5A032E',
     heroImage: '/dow-assets/benefits-perfume.webp',
     features: [
       {
@@ -496,7 +496,7 @@ export const INITIAL_CMS: CmsConfig = {
     heroImage: '/dow-assets/original-hero.webp',
     bannerTitle: 'خرید محصولات اورجینال با ضمانت اصالت',
     bannerBody:
-      'با خیال آسوده از میان مجموعه‌ای متنوع از محصولات آرایشی، بهداشتی و عطر و ادکلن برندهای معتبر انتخاب کنید. ما با ارائه محصولات اورجینال و ضمانت اصالت کالا، تلاش می‌کنیم تجربه‌ای مطمئن و لذت‌بخش از خرید را برای شما فراهم کنیم.',
+      'با خیال آسوده از میان مجموعه‌ای متنوع از محصولات آرایشی، بهداشتی و عطر و ادکلن برندهای معتبر انتخاب کنید. ما با ارائه محصولات اورجینال و ضمانت اصالت کالا، تلاش می‌کنیم تجربه‌ای مطمئن و لذت‌بخش از خرید محصولات مورد علاقه‌تان برای شما فراهم کنیم. کیفیت و اصالت، اولویت ما در هر انتخاب است.',
     rotatingBadgeText: '• محصولات اورجینال • با ضمانت اصالت کالا',
     ambientImage: '/dow-assets/original-hero.webp',
     ctaAllOriginalText: 'مشاهده محصولات اورجینال',

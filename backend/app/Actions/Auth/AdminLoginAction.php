@@ -65,7 +65,7 @@ final class AdminLoginAction
         }
 
         $permissions = $user->resolvedPermissions();
-        $token = $user->createToken('admin-api', $permissions !== [] ? $permissions : ['overview'])->plainTextToken;
+        $token = $user->createToken('admin-api', $permissions !== [] ? $permissions : ['overview'], now()->addHours(4))->plainTextToken;
 
         $this->auditLogger->record(
             actor: $user,

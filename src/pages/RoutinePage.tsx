@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { List, Plus, Minus, PhoneCall, HelpCircle } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
+import { scrollToFigmaTarget } from '@/utils/storefrontMotion';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { useRouter } from '@/context/RouterContext';
 import { PageTemplateRenderer } from '@/components/cms/PageTemplateRenderer';
@@ -134,7 +135,7 @@ export const RoutinePage: React.FC = () => {
   const scrollToUsagePlan = () => {
     const el = document.getElementById('routine-usage-plan');
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      scrollToFigmaTarget(el, 64);
     }
   };
 
@@ -229,7 +230,7 @@ export const RoutinePage: React.FC = () => {
 
         {/* Step Products 4-Column Grid */}
         <div className="space-y-7 pt-1">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 animate-fadeIn">
+          <div key={activeStepIdx} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 figma-state-in">
             {stepProducts.map((product) => (
               <ProductCard key={`${activeStepIdx}-${product.id}`} product={product} />
             ))}
@@ -306,6 +307,7 @@ export const RoutinePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
                     className="w-full px-5 py-4 flex items-center justify-between gap-3 text-right text-xs sm:text-sm font-bold text-[#171517]"
                   >
                     <span>{faq.q}</span>
@@ -315,11 +317,11 @@ export const RoutinePage: React.FC = () => {
                       <Plus className="w-4 h-4 text-[#171517] flex-shrink-0" />
                     )}
                   </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-xs text-[#3C3836] leading-[1.95]">
-                      {faq.a}
+                  <div aria-hidden={!isOpen} className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[var(--figma-ease-out)] ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                    <div className="min-h-0 overflow-hidden">
+                      <p className="px-5 pb-4 text-xs leading-[1.95] text-[#3C3836]">{faq.a}</p>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

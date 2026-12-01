@@ -36,6 +36,10 @@ import { AdminBrandEditorPage } from '@/components/admin/editors/AdminBrandEdito
 import { AdminCouponEditorPage } from '@/components/admin/editors/AdminCouponEditorPage';
 import { canAccessAdminRoute, resolveUserPermissions } from '@/services/rbac';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
+import { isApiEnabled } from '@/services/apiClient';
+import { AdminServiceSettings } from '@/components/admin/sections/AdminServiceSettings';
+import { AdminServerAudit } from '@/components/admin/sections/AdminServerAudit';
+import { AdminServerBackup } from '@/components/admin/sections/AdminServerBackup';
 
 export const AdminPage: React.FC = () => {
   const { isAdmin, user, permissions: sessionPermissions, refreshSession } = useAuthStore();
@@ -203,11 +207,11 @@ export const AdminPage: React.FC = () => {
       case 'appearance-overlays':
         return <AdminAppearancePanels view="overlays" />;
       case 'gateways':
-        return <AdminGatewaysPanel view="gateways" />;
+        return isApiEnabled() ? <AdminServiceSettings key="gateways" view="gateways" /> : <AdminGatewaysPanel view="gateways" />;
       case 'shipping':
-        return <AdminGatewaysPanel view="shipping" />;
+        return isApiEnabled() ? <AdminServiceSettings key="shipping" view="shipping" /> : <AdminGatewaysPanel view="shipping" />;
       case 'sms':
-        return <AdminGatewaysPanel view="sms" />;
+        return isApiEnabled() ? <AdminServiceSettings key="sms" view="sms" /> : <AdminGatewaysPanel view="sms" />;
       case 'accounting':
         return <AdminAccountingPanel />;
       case 'customers':
@@ -227,17 +231,17 @@ export const AdminPage: React.FC = () => {
       case 'settings-general':
         return <AdminGeneralSettingsPanel />;
       case 'settings-rules':
-        return <AdminRulesPanel />;
+        return isApiEnabled() ? <AdminServiceSettings key="rules" view="rules" /> : <AdminRulesPanel />;
       case 'tools-import-export':
         return <AdminImportExportPanel />;
       case 'tools-webhooks':
         return <AdminWebhooksPanel />;
       case 'tools-audit':
-        return <AdminAuditLogPanel />;
+        return isApiEnabled() ? <AdminServerAudit /> : <AdminAuditLogPanel />;
       case 'tools-trash':
         return <AdminTrashPanel />;
       case 'tools-backup':
-        return <AdminCustomersPanel view="backup" />;
+        return isApiEnabled() ? <AdminServerBackup /> : <AdminCustomersPanel view="backup" />;
       case 'users-list':
         return <AdminUsersRolesPanel mode="users" />;
       case 'users-roles':

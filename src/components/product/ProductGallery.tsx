@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { FIGMA_TRANSITION_MS } from '@/utils/storefrontMotion';
 import { toFa } from '@/utils/formatters';
 
 interface ProductGalleryProps {
@@ -9,205 +11,179 @@ interface ProductGalleryProps {
   subtitleEn?: string;
 }
 
-export const ProductGallery: React.FC<ProductGalleryProps> = ({
-  images,
-  title,
-  subtitleEn,
-}) => {
-  const safeImages =
-    images.length > 0 ? images : ['/dow-assets/product-cream.webp'];
-  // Ensure 5 thumbnail slots matching Figma's 5-thumb layout (with +4 overlay on slot 5)
-  const displayThumbs = Array.from({ length: 5 }, (_, idx) => {
-    return safeImages[idx % safeImages.length];
-  });
-  const lightboxSlides =
-    safeImages.length >= 4
-      ? safeImages
-      : Array.from({ length: 4 }, (_, idx) => safeImages[idx % safeImages.length]);
+const fallbackImage = '/dow-assets/product-cream.webp';
+const thumbnailClass = 'aspect-square overflow-hidden rounded-[8px] bg-[#f2f2f2] border';
 
+export const ProductGallery: React.FC<ProductGalleryProps> = ({ images, title, subtitleEn }) => {
+  const uniqueImages = [...new Set(images.filter(Boolean))];
+  const slides = uniqueImages.length ? uniqueImages : [fallbackImage];
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
-  const lightboxPresence = useAnimatedPresence(isLightboxOpen, 210);
+  const [isOpen, setIsOpen] = useState(false);
+  const trigger = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<number | null>(null);
+  const { isExiting, shouldRender } = useAnimatedPresence(isOpen, FIGMA_TRANSITION_MS);
+  useBodyScrollLock(shouldRender);
 
-  const activeImage = lightboxSlides[selectedIdx % lightboxSlides.length] || safeImages[0];
-  const extraCount = Math.max(4, safeImages.length > 5 ? safeImages.length - 4 : 4);
+  const current = selectedIdx % slides.length;
+  const overflow = Math.max(0, slides.length - 4);
+  const mainThumbs = slides.slice(0, 5);
+  const move = (by: number) => setSelectedIdx((index) => (index + by + slides.length) % slides.length);
 
-  const handleNext = () => {
-    setSelectedIdx((prev) => (prev + 1) % lightboxSlides.length);
-  };
-
-  const handlePrev = () => {
-    setSelectedIdx((prev) => (prev - 1 + lightboxSlides.length) % lightboxSlides.length);
+  const open = (index: number, target: HTMLElement) => {
+    setSelectedIdx(index);
+    trigger.current = target;
+    setIsOpen(true);
   };
 
   useEffect(() => {
     setSelectedIdx(0);
+    setIsOpen(false);
   }, [title]);
 
   useEffect(() => {
-    if (!isLightboxOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsLightboxOpen(false);
+    if (!isOpen) return;
+    dialog.current?.focus({ preventScroll: true });
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Tab') {
+        const controls = [...(dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') || [])];
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && first && last && (document.activeElement === first || document.activeElement === dialog.current)) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && first && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const direction = event.key === 'ArrowLeft' ? 1 : -1;
+        setSelectedIdx((index) => (index + direction + slides.length) % slides.length);
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [isLightboxOpen]);
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [isOpen, slides.length]);
 
   useEffect(() => {
-    if (!lightboxPresence.shouldRender) return;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [lightboxPresence.shouldRender]);
+    if (!shouldRender && trigger.current) {
+      trigger.current.focus({ preventScroll: true });
+      trigger.current = null;
+    }
+  }, [shouldRender]);
 
   return (
     <>
-      <div className="space-y-2.5 sm:space-y-3">
-      {/* Main Clean Image Stage (Matches Figma PDP Desktop/Tablet/Mobile — no overlay arrows) */}
-      <div
-        onClick={() => setIsLightboxOpen(true)}
-        className="relative aspect-[4/4.2] sm:aspect-square w-full rounded-[14px] bg-[#F3F2F3] overflow-hidden flex items-center justify-center cursor-zoom-in group"
-      >
-        <img
-          src={activeImage}
-          alt={title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
-      </div>
-
-      {/* 5-Thumbnail Strip (Matches Figma PDP 5-slot thumb row with +4 overlay on 5th) */}
-      <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
-        {displayThumbs.map((img, idx) => {
-          const isActive = idx === selectedIdx % 5;
-          const isFifth = idx === 4;
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                setSelectedIdx(idx % lightboxSlides.length);
-                setIsLightboxOpen(true);
-              }}
-              className={`relative aspect-square rounded-[10px] bg-[#F3F2F3] flex items-center justify-center transition-all overflow-hidden ${
-                isActive
-                  ? 'border-[1.5px] border-[#171517]'
-                  : 'border border-transparent hover:border-[#C03479]/50'
-              }`}
-              aria-label={`مشاهده تصویر ${(idx + 1).toLocaleString('fa-IR')} در گالری`}
-            >
-              <img
-                src={img}
-                alt={`${title} - تصویر ${idx + 1}`}
-                className="w-full h-full object-cover"
-              />
-              {isFifth && (
-                <span
-                  dir="ltr"
-                  className="absolute inset-0 bg-black/45 flex items-center justify-center text-white text-xs sm:text-sm font-extrabold"
-                >
-                  +{toFa(extraCount)}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      </div>
-
-      {/* Gallery Lightbox Modal (Exact Match to product page - show gallery - desktop/tablet/mobile.png) */}
-      {lightboxPresence.shouldRender && (
-        <div
-          className={`fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 ${
-            lightboxPresence.isExiting ? 'pointer-events-none' : ''
-          }`}
+      <div className="space-y-3">
+        <button
+          type="button"
+          aria-label="باز کردن گالری تصاویر"
+          onClick={(event) => open(current, event.currentTarget)}
+          className="relative block aspect-[4/4.45] w-full cursor-zoom-in overflow-hidden rounded-[8px] border border-[#dedede] bg-[#f2f2f2]"
         >
-          <div
-            className={`fixed inset-0 !mt-0 bg-black/55 backdrop-blur-[2px] ${
-              lightboxPresence.isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
-            }`}
-            onClick={() => setIsLightboxOpen(false)}
-          />
+          <img src={slides[current]} alt={title} className="product-hero-image h-full w-full object-cover" />
+        </button>
+        {slides.length > 1 && (
+          <div dir="ltr" className="flex justify-between gap-2">
+            {mainThumbs.map((src, index) => (
+              <button
+                key={src}
+                type="button"
+                aria-label={'مشاهده تصویر ' + toFa(index + 1) + ' در گالری'}
+                aria-pressed={current === index}
+                onClick={(event) => open(index, event.currentTarget)}
+                className={thumbnailClass + ' relative w-[18%] max-w-[88px] ' + (current === index ? 'border-[#171517]' : 'border-transparent')}
+              >
+                <img src={src} alt="" className="h-full w-full object-cover" />
+                {index === 4 && overflow > 1 && (
+                  <span className="absolute inset-0 grid place-items-center bg-black/35 text-base font-bold text-white">
+                    {'+' + toFa(overflow)}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
+      {shouldRender && (
+        <div
+          className={'fixed inset-0 z-[70] grid place-items-center ' + (isExiting ? 'pointer-events-none figma-gallery-close' : '')}
+          aria-hidden={isExiting || undefined}
+        >
+          <div className="figma-backdrop absolute inset-0" onClick={() => setIsOpen(false)} aria-hidden="true" />
           <div
-            className={`relative z-10 w-full max-w-[660px] bg-white rounded-[20px] shadow-2xl p-5 sm:p-8 space-y-5 text-center ${
-              lightboxPresence.isExiting ? 'animate-modalOut' : 'animate-modalIn'
-            }`}
+            ref={dialog}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="گالری تصاویر محصول"
+            data-product-gallery
+            className="figma-gallery-dialog relative grid overflow-auto rounded-2xl bg-white text-center"
           >
-            {/* Floating Circular Close Button (top-left in RTL) */}
             <button
               type="button"
-              onClick={() => setIsLightboxOpen(false)}
-              className="w-10 h-10 rounded-full bg-[#F4F2F3] hover:bg-[#EAE5E8] text-[#171517] flex items-center justify-center transition-colors mr-auto"
+              onClick={() => setIsOpen(false)}
+              className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-[#f2f2f2] text-[#394956] transition-colors hover:bg-[#eae5e8] md:right-6 md:top-[45px] md:h-16 md:w-16 min-[1100px]:right-[45px]"
               aria-label="بستن گالری"
             >
-              <X className="w-4 h-4 stroke-[1.8]" />
+              <X className="h-5 w-5 min-[1100px]:h-7 min-[1100px]:w-7" />
             </button>
-
-            {/* Centered Title + English Subtitle */}
-            <div className="space-y-1.5 -mt-2 px-4">
-              <h3 className="text-sm sm:text-lg font-extrabold text-[#171517] leading-relaxed">
-                {title}
-              </h3>
-              {subtitleEn && (
-                <p dir="ltr" className="text-[11px] sm:text-xs text-[#7A7477]">
-                  {subtitleEn}
-                </p>
-              )}
+            <div className="space-y-2 px-3 md:mx-12 md:px-0">
+              <h2 className="font-bold text-[#0f0f0f] sm:text-lg min-[1100px]:text-xl">{title}</h2>
+              {subtitleEn && <p dir="ltr" className="text-xs text-[#797979]">{subtitleEn}</p>}
             </div>
-
-            {/* Active Slide Stage + Flanked Outer Arrows */}
-            <div className="flex items-center justify-center gap-3 sm:gap-6 pt-1">
+            <div dir="ltr" className="figma-gallery-stage relative mx-auto flex h-full w-full max-w-[1004px] items-center justify-center">
               <button
                 type="button"
-                onClick={handlePrev}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F4F2F3] hover:bg-[#EAE5E8] text-[#171517] flex items-center justify-center flex-shrink-0 transition-colors"
-                aria-label="قبلی"
-              >
-                <ArrowRight className="w-4 h-4 stroke-[1.75]" />
-              </button>
-
-              <div className="w-full max-w-[320px] sm:max-w-[360px] aspect-square bg-[#F3F2F3] rounded-[14px] overflow-hidden flex items-center justify-center">
-                <img
-                  src={activeImage}
-                  alt={title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNext}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F4F2F3] hover:bg-[#EAE5E8] text-[#171517] flex items-center justify-center flex-shrink-0 transition-colors"
+                disabled={slides.length < 2}
+                onClick={() => move(1)}
+                className="absolute left-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-[#f2f2f2] text-[#394956] hover:bg-[#eae5e8] disabled:invisible md:h-16 md:w-16"
                 aria-label="بعدی"
               >
-                <ArrowLeft className="w-4 h-4 stroke-[1.75]" />
+                <ArrowLeft className="h-5 w-5 min-[1100px]:h-7 min-[1100px]:w-7" />
+              </button>
+              <div
+                className="figma-gallery-image h-full touch-pan-y overflow-hidden rounded-[6px] border border-[#dedede] bg-[#f2f2f2]"
+                onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; }}
+                onTouchEnd={(event) => {
+                  const start = touchStart.current;
+                  touchStart.current = null;
+                  const end = event.changedTouches[0]?.clientX;
+                  if (start != null && end != null && Math.abs(end - start) > 40) move(end < start ? 1 : -1);
+                }}
+              >
+                <img src={slides[current]} alt={title} className="h-full max-h-[455px] w-full object-cover" />
+              </div>
+              <button
+                type="button"
+                disabled={slides.length < 2}
+                onClick={() => move(-1)}
+                className="absolute right-0 z-10 grid h-12 w-12 place-items-center rounded-full bg-[#f2f2f2] text-[#394956] hover:bg-[#eae5e8] disabled:invisible md:h-16 md:w-16"
+                aria-label="قبلی"
+              >
+                <ArrowRight className="h-5 w-5 min-[1100px]:h-7 min-[1100px]:w-7" />
               </button>
             </div>
-
-            {/* Lightbox Thumbnails */}
-            <div className="grid grid-cols-4 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2.5 sm:gap-3 pt-1 max-w-[290px] sm:max-w-none mx-auto">
-              {lightboxSlides.map((img, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setSelectedIdx(idx)}
-                  className={`aspect-square sm:w-16 sm:h-16 rounded-[10px] bg-[#F3F2F3] flex-shrink-0 transition-all overflow-hidden ${
-                    idx === selectedIdx % lightboxSlides.length
-                      ? 'border-[1.5px] border-[#171517]'
-                      : 'border border-transparent opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <img
-                    src={img}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
-            </div>
+            {slides.length > 1 && (
+              <div dir="ltr" className="figma-gallery-thumbnails mx-auto max-w-full">
+                {slides.map((src, index) => (
+                  <button
+                    key={src}
+                    type="button"
+                    aria-label={'تصویر شماره ' + toFa(index + 1)}
+                    aria-pressed={current === index}
+                    onClick={() => setSelectedIdx(index)}
+                    className={thumbnailClass + ' w-16 shrink-0 md:w-[88px] ' + (current === index ? 'border-[#171517]' : 'border-transparent')}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

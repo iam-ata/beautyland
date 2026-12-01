@@ -33,15 +33,17 @@ use Illuminate\Validation\Rule;
 
 final class AdminDashboardAndCatalogController extends Controller
 {
-    public function overview(AccountingReportService $accounting): JsonResponse
+    public function overview(Request $request, AccountingReportService $accounting): JsonResponse
     {
+        $staff = $request->user();
+        $canReadOrders = $staff?->hasPermission('orders.read') ?? false;
         return response()->json([
             'data' => [
-                'accounting' => $accounting->computeSummary(),
+                'accounting' => ($staff?->hasPermission('accounting.read') ?? false) ? $accounting->computeSummary() : null,
                 'counts' => [
                     'products' => Product::query()->count(),
                     'low_stock_products' => Product::query()->where('stock_count', '<=', 5)->count(),
-                    'pending_orders' => Order::query()->where('status', OrderStatus::Pending)->count(),
+                    'pending_orders' => $canReadOrders ? Order::query()->whereIn('status', [OrderStatus::Pending, OrderStatus::Processing])->count() : null,
                     'pending_reviews' => Review::query()->where('status', ReviewStatus::Pending)->count(),
                     'unread_inbox' => ContactSubmission::query()->where('status', 'unread')->count(),
                     'customers' => User::query()->where('role', 'customer')->count(),

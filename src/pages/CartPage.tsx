@@ -11,6 +11,7 @@ import { getEffectiveStockCount } from '@/utils/storefrontHelpers';
 export const CartPage: React.FC = () => {
   const {
     items,
+    isCartUpdating,
     couponCode: storeCouponCode,
     appliedCouponPct,
     applyCoupon,
@@ -186,6 +187,7 @@ export const CartPage: React.FC = () => {
                       <div className="flex items-center justify-end gap-2 pt-0.5">
                         <button
                           type="button"
+                          disabled={isCartUpdating}
                           onClick={() => removeItem(item.id)}
                           className="w-8 h-8 rounded-[8px] bg-[#FCEEF3] border border-[#F5CBD9] text-[#E04372] hover:bg-[#FADCE6] flex items-center justify-center transition-colors"
                           aria-label="حذف کالا"
@@ -196,7 +198,7 @@ export const CartPage: React.FC = () => {
                         <div className="inline-flex items-center border border-[#E5DDE1] rounded-full h-8 px-2.5 gap-3 bg-white">
                           <button
                             type="button"
-                            disabled={item.quantity >= effectiveStock}
+                            disabled={isCartUpdating || item.quantity >= effectiveStock}
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
                             className="text-[#171517] hover:text-[#C03479] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
                             aria-label="افزایش تعداد"
@@ -208,6 +210,7 @@ export const CartPage: React.FC = () => {
                           </span>
                           <button
                             type="button"
+                            disabled={isCartUpdating}
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
                             className="text-[#171517] hover:text-[#C03479] flex items-center justify-center"
                             aria-label="کاهش تعداد"
@@ -293,6 +296,7 @@ export const CartPage: React.FC = () => {
 
               <button
                 type="button"
+                disabled={isCartUpdating}
                 onClick={() => navigate('/checkout')}
                 className="w-full h-11 rounded-[10px] bg-[#E24F97] hover:bg-[#C03479] text-white text-xs sm:text-sm font-bold transition-colors"
               >

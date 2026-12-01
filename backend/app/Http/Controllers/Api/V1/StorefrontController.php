@@ -290,7 +290,10 @@ final class StorefrontController extends Controller
     public function trackOrder(TrackOrderRequest $request, StorefrontRulesProvider $rulesProvider): JsonResponse
     {
         $cmsRules = $rulesProvider->getSlice('rules', []);
-        if (is_array($cmsRules) && array_key_exists('enableGuestTracking', $cmsRules) && ! (bool) $cmsRules['enableGuestTracking']) {
+        $identity = $rulesProvider->getSlice('siteIdentity', []);
+        $identityTracking = is_array($identity) ? ($identity['siteSettings']['enableGuestTracking'] ?? null) : null;
+        $trackingEnabled = $identityTracking ?? (is_array($cmsRules) ? ($cmsRules['enableGuestTracking'] ?? true) : true);
+        if (! (bool) $trackingEnabled) {
             abort(403, 'پیگیری مهمان در حال حاضر غیرفعال است. لطفاً وارد حساب کاربری شوید.');
         }
 

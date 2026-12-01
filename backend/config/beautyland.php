@@ -22,6 +22,7 @@ return [
     ],
 
     'checkout' => [
+        'enable_live_payments' => env('BEAUTYLAND_ENABLE_LIVE_PAYMENTS', false),
         'reservation_ttl_minutes' => (int) env('CHECKOUT_RESERVATION_TTL_MINUTES', 15),
         'idempotency_ttl_hours' => (int) env('IDEMPOTENCY_TTL_HOURS', 24),
         'stale_payment_reconcile_minutes' => (int) env('STALE_PAYMENT_RECONCILE_MINUTES', 10),

@@ -3,6 +3,7 @@ import { X, Trash2, Plus, Minus } from 'lucide-react';
 import { useCartStore } from '@/stores/useCartStore';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useRouter } from '@/context/RouterContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence';
 import { formatToman, toFa } from '@/utils/formatters';
 import { getEffectiveStockCount } from '@/utils/storefrontHelpers';
@@ -10,19 +11,21 @@ import { getEffectiveStockCount } from '@/utils/storefrontHelpers';
 export const CartDrawer: React.FC = () => {
   const {
     items,
+    isCartUpdating,
     isCartOpen,
     closeCart,
     updateQuantity,
     removeItem,
     getSubtotal,
     getDiscountTotal,
+    getCouponDiscount,
     getItemCount,
   } = useCartStore();
   const { cms } = useStorefrontStore();
   const sp = cms.shopPages;
 
   const { navigate } = useRouter();
-  const { shouldRender, isExiting } = useAnimatedPresence(isCartOpen, 230);
+  const { shouldRender, isExiting } = useAnimatedPresence(isCartOpen, 300);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -34,21 +37,12 @@ export const CartDrawer: React.FC = () => {
   }, [isCartOpen, closeCart]);
 
   // Body scroll lock while cart drawer is visible or animating out
-  useEffect(() => {
-    if (shouldRender) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [shouldRender]);
+  useBodyScrollLock(shouldRender);
 
   if (!shouldRender) return null;
 
   const subtotal = getSubtotal();
-  const discountTotal = getDiscountTotal();
+  const discountTotal = getDiscountTotal() + getCouponDiscount();
   const itemsPayable = Math.max(0, subtotal - discountTotal);
   const itemCount = getItemCount();
   const discountPct =
@@ -68,7 +62,7 @@ export const CartDrawer: React.FC = () => {
     <div className={`fixed inset-0 z-50 ${isExiting ? 'pointer-events-none' : ''}`}>
       {/* Dark Blur Backdrop */}
       <div
-        className={`fixed inset-0 bg-black/45 backdrop-blur-[2px] ${
+        className={`fixed inset-0 figma-backdrop ${
           isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
         }`}
         onClick={closeCart}
@@ -76,12 +70,16 @@ export const CartDrawer: React.FC = () => {
 
       {/* Side Cart Panel on Visual LEFT (RTL end — Matching Side cart - Desktop/Tablet/Mobile.png) */}
       <div
-        className={`fixed inset-y-0 left-0 w-[calc(100%-36px)] max-w-[420px] bg-white shadow-2xl flex flex-col justify-between overflow-hidden ${
-          isExiting ? 'animate-slideOutLeft' : 'animate-slideInLeft'
+        role="dialog"
+        aria-modal="true"
+        aria-label="سبد خرید"
+        data-cart-drawer
+        className={`fixed inset-y-0 left-0 w-[calc(100%-20px)] max-w-[450px] bg-white shadow-2xl flex flex-col justify-between overflow-hidden ${
+          isExiting ? 'figma-slide-left-out' : 'figma-slide-left-in'
         }`}
       >
         {/* Header (Clean borderless header matching Figma Side cart) */}
-        <div className="px-5 pt-5 pb-3 flex items-center justify-between bg-white">
+        <div className="px-6 pt-6 pb-3 flex items-center justify-between bg-white">
           <div className="flex items-center gap-1.5">
             <h3 className="font-extrabold text-sm sm:text-base text-[#171517]">
               {sp.cartPageTitle}
@@ -96,7 +94,7 @@ export const CartDrawer: React.FC = () => {
           <button
             type="button"
             onClick={closeCart}
-            className="flex items-center gap-1.5 text-xs font-bold text-[#595452] bg-[#F4F2F3] hover:bg-[#EAE5E8] px-3 py-1.5 rounded-[8px] transition-colors"
+            className="flex items-center h-[50px] w-[106px] justify-center gap-2 rounded-lg bg-[#f2f2f2] text-sm font-semibold text-[#171517] transition-colors duration-300 hover:bg-[#EAE5E8]"
             title="بستن سبد"
           >
             <span>بستن</span>
@@ -105,7 +103,7 @@ export const CartDrawer: React.FC = () => {
         </div>
 
         {/* Cart Items List or Empty State */}
-        <div className="flex-1 overflow-y-auto px-5 py-2 divide-y divide-[#F2ECEF]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-2 divide-y divide-[#F2ECEF]">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3.5">
               <img
@@ -222,6 +220,7 @@ export const CartDrawer: React.FC = () => {
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         type="button"
+                        disabled={isCartUpdating}
                         onClick={() => removeItem(item.id)}
                         className="w-8 h-8 rounded-[8px] bg-[#FCEEF3] border border-[#F5CBD9] text-[#E04372] hover:bg-[#FADCE6] flex items-center justify-center transition-colors"
                         aria-label="حذف کالا"
@@ -232,7 +231,7 @@ export const CartDrawer: React.FC = () => {
                       <div className="inline-flex items-center border border-[#E5DDE1] rounded-full h-8 px-2.5 gap-3 bg-white">
                         <button
                           type="button"
-                          disabled={item.quantity >= effectiveStock}
+                          disabled={isCartUpdating || item.quantity >= effectiveStock}
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           className="text-[#171517] hover:text-[#C03479] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center"
                           aria-label="افزایش تعداد"
@@ -244,6 +243,7 @@ export const CartDrawer: React.FC = () => {
                         </span>
                         <button
                           type="button"
+                          disabled={isCartUpdating}
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           className="text-[#171517] hover:text-[#C03479] flex items-center justify-center"
                           aria-label="کاهش تعداد"
@@ -261,8 +261,8 @@ export const CartDrawer: React.FC = () => {
 
         {/* Summary Card + Action Buttons (Matches Side cart - Desktop/Tablet/Mobile.png) */}
         {items.length > 0 && (
-          <div className="p-5 bg-white space-y-3.5">
-            <div className="bg-[#F6F5F6] rounded-[12px] p-4 space-y-2.5 text-xs">
+          <div className="space-y-6 bg-white p-6">
+            <div className="bg-[#f2f2f2] rounded-lg p-4 space-y-3 text-xs">
               <div className="flex items-center justify-between text-[#595452]">
                 <span>قیمت کالاها ({toFa(itemCount)}):</span>
                 <span className="font-bold text-[#171517]">
@@ -289,14 +289,15 @@ export const CartDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleViewCartPage}
-                className="h-11 px-3 rounded-[10px] border border-[#C03479] text-[#C03479] hover:bg-[#FFF0F7] text-xs font-bold transition-colors"
+                className="h-12 px-3 rounded-[10px] border border-[#C03479] text-[#C03479] hover:bg-[#FFF0F7] text-xs font-bold transition-colors"
               >
                 مشاهده سبد خرید
               </button>
               <button
                 type="button"
+                disabled={isCartUpdating}
                 onClick={handleCheckoutClick}
-                className="h-11 px-3 rounded-[10px] bg-[#0B8754] hover:bg-[#08794C] text-white text-xs font-bold transition-colors"
+                className="h-12 px-3 rounded-[10px] bg-[#0B8754] hover:bg-[#08794C] text-white text-xs font-bold transition-colors"
               >
                 تکمیل سفارش
               </button>

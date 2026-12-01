@@ -52,7 +52,8 @@ export const useWishlistStore = create<WishlistState>((set, get) => ({
         'محصول به لیست علاقه‌مندی‌های شما اضافه شد.',
         'info',
         4000,
-        productTitle
+        undefined,
+        'wishlist'
       );
       if (isApiEnabled() && /^\d+$/.test(productId)) {
         apiRequest(`/wishlist/${productId}`, { method: 'POST' }).catch(() => {});

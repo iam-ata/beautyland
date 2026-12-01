@@ -2,11 +2,14 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { useRouter } from '@/context/RouterContext';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
-import { formatToman, toFa } from '@/utils/formatters';
+import { useAuthStore } from '@/stores/useAuthStore';
+import { formatToman } from '@/utils/formatters';
+import { isApiEnabled } from '@/services/apiClient';
 
 export const OrderSuccessPage: React.FC = () => {
   const { path, queryParams, navigate } = useRouter();
   const { cms, orders, lastPlacedOrder } = useStorefrontStore();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const orderId = path.replace('/order-success/', '').split('?')[0] || '';
   const matchedOrder =
     (lastPlacedOrder &&
@@ -14,9 +17,12 @@ export const OrderSuccessPage: React.FC = () => {
       ? lastPlacedOrder
       : undefined) ||
     orders.find((o) => o.orderNumber === orderId || o.id === orderId);
-  const amount = Number(
-    queryParams.get('amount') || matchedOrder?.total || '0'
-  );
+  const trackingAvailable = cms.siteSettings?.enableGuestTracking !== false;
+  const useGuestTracking = trackingAvailable && (matchedOrder?.userId === null || (!matchedOrder && !isAuthenticated));
+  const orderQuery = encodeURIComponent(matchedOrder?.orderNumber || orderId);
+  const detailsPath = useGuestTracking ? '/track-order?order=' + orderQuery : '/profile?tab=orders&order=' + orderQuery;
+  const amount = matchedOrder?.total;
+  const paid = matchedOrder?.settlementStatus === 'settled' || Boolean(matchedOrder && !isApiEnabled());
   const shipping =
     matchedOrder?.shippingTitle ||
     (queryParams.get('shipping') === 'tipax' ? 'تیپاکس' : 'پست پیشتاز');
@@ -36,11 +42,10 @@ export const OrderSuccessPage: React.FC = () => {
 
         <div className="space-y-2">
           <h1 className="text-base sm:text-lg font-black text-[#171517]">
-            {cms.commercePages?.orderSuccessHeading || 'خرید شما با موفقیت انجام شد!'}
+            {paid ? cms.commercePages?.orderSuccessHeading || 'پرداخت سفارش تایید شد.' : matchedOrder ? 'سفارش ثبت شد.' : 'پیگیری وضعیت سفارش'}
           </h1>
           <p className="text-xs text-[#7A7477] leading-[1.9]">
-            {cms.commercePages?.orderSuccessMessage ||
-              'از اینکه فروشگاه ما را برای خرید انتخاب کردید سپاسگزاریم. سفارش شما ثبت شده و مراحل آماده‌سازی آن به‌زودی آغاز می‌شود.'}
+            {paid ? cms.commercePages?.orderSuccessMessage || 'سفارش شما ثبت شد.' : 'وضعیت پرداخت و ارسال را در جزئیات سفارش بررسی کنید.'}
           </p>
         </div>
 
@@ -56,12 +61,12 @@ export const OrderSuccessPage: React.FC = () => {
             <span className="text-[#7A7477]">تاریخ سفارش:</span>
             <strong className="text-[#171517] font-bold">{orderDate}</strong>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#7A7477]">مبلغ پرداخت‌شده:</span>
+          {amount !== undefined && <div className="flex items-center justify-between">
+            <span className="text-[#7A7477]">{paid ? 'مبلغ پرداخت‌شده:' : 'مبلغ سفارش:'}</span>
             <strong className="text-[#171517] font-bold">
               {formatToman(amount)}
             </strong>
-          </div>
+          </div>}
           <div className="flex items-center justify-between">
             <span className="text-[#7A7477]">شیوه ارسال:</span>
             <strong className="text-[#171517] font-bold">{shipping}</strong>
@@ -76,10 +81,10 @@ export const OrderSuccessPage: React.FC = () => {
         <div className="space-y-2.5">
           <button
             type="button"
-            onClick={() => navigate('/profile?tab=orders')}
+            onClick={() => navigate(detailsPath)}
             className="w-full h-12 rounded-[10px] bg-[#E24F97] hover:bg-[#C03479] text-white text-xs sm:text-sm font-bold transition-colors"
           >
-            {cms.shopPages.orderSuccessDetailsCta || 'مشاهده جزئیات سفارش و دریافت فاکتور'}
+            {useGuestTracking ? 'پیگیری سفارش' : cms.shopPages.orderSuccessDetailsCta || 'مشاهده جزئیات سفارش و دریافت فاکتور'}
           </button>
           <button
             type="button"

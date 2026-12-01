@@ -1,3 +1,4 @@
+import { OriginalsMedia } from '@/components/common/OriginalsMedia';
 import React, { useId, useRef } from 'react';
 import { ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
@@ -6,6 +7,7 @@ import { Product } from '@/types';
 import { useRouter } from '@/context/RouterContext';
 import { isEntityPublished } from '@/services/scheduler';
 import { formatToman } from '@/utils/formatters';
+import { scrollOneCard } from '@/utils/storefrontMotion';
 
 interface CategoryShelfProps {
   title: string;
@@ -99,14 +101,6 @@ const OriginalCategoryShelf: React.FC<CategoryShelfProps> = ({
   const { navigate } = useRouter();
   const railRef = useRef<HTMLDivElement>(null);
 
-  const slideOne = (dir: 'prev' | 'next') => {
-    if (!railRef.current) return;
-    railRef.current.scrollBy({
-      left: dir === 'next' ? -300 : 300,
-      behavior: 'smooth',
-    });
-  };
-
   return (
     <section style={{ backgroundColor: bandBgColor }} className="w-full py-10 sm:py-14 md:py-16">
       <div className="figma-container">
@@ -129,7 +123,7 @@ const OriginalCategoryShelf: React.FC<CategoryShelfProps> = ({
 
           {/* Right/Left Product Shelf Column (Side B: Header + Joined Flat Grid) */}
           <div
-            className={`md:col-span-8 lg:col-span-9 flex flex-col justify-between gap-5 ${
+            className={`min-w-0 md:col-span-8 lg:col-span-9 flex flex-col justify-between gap-5 ${
               imageOnRight ? 'md:order-2' : 'md:order-1'
             }`}
           >
@@ -158,37 +152,36 @@ const OriginalCategoryShelf: React.FC<CategoryShelfProps> = ({
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </button>
 
-                <div className="hidden md:flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => slideOne('prev')}
-                    className="w-9 h-9 rounded-none bg-[#171517] hover:bg-[#C03479] text-white flex items-center justify-center transition-colors"
-                    aria-label="قبلی"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => slideOne('next')}
-                    className="w-9 h-9 rounded-none bg-[#171517] hover:bg-[#C03479] text-white flex items-center justify-center transition-colors"
-                    aria-label="بعدی"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </button>
-                </div>
+                {products.length > 2 && (
+                  <div className={`hidden md:flex items-center gap-1.5 ${products.length === 3 ? 'lg:hidden' : ''}`}>
+                    <button
+                      type="button"
+                      onClick={() => scrollOneCard(railRef.current, 'prev')}
+                      className="w-9 h-9 rounded-none bg-[#171517] hover:bg-[#C03479] text-white flex items-center justify-center transition-colors"
+                      aria-label="قبلی"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollOneCard(railRef.current, 'next')}
+                      className="w-9 h-9 rounded-none bg-[#171517] hover:bg-[#C03479] text-white flex items-center justify-center transition-colors"
+                      aria-label="بعدی"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Joined Flat Product Cells (1px hairline dividers, 0px radius, 2 cols Tablet/Mobile, 3 cols Desktop) */}
             <div
               ref={railRef}
-              className="grid grid-cols-2 lg:grid-cols-3 bg-[#EAE5E8] gap-[1px] border border-[#EAE5E8]"
+              className="grid grid-flow-col auto-cols-[calc((100%_-_1px)/2)] lg:auto-cols-[calc((100%_-_2px)/3)] overflow-x-auto snap-x snap-mandatory no-scrollbar bg-[#EAE5E8] gap-px border border-[#EAE5E8]"
             >
-              {products.slice(0, 3).map((product, pIdx) => (
-                <div
-                  key={product.id}
-                  className={`bg-white ${pIdx === 2 ? 'hidden lg:block' : ''}`}
-                >
+              {products.map((product) => (
+                <div key={product.id} className="min-w-0 snap-start bg-white">
                   <OriginalFlatProductCard product={product} />
                 </div>
               ))}
@@ -207,7 +200,7 @@ const RotatingAuthenticitySeal: React.FC<{ text: string; className?: string }> =
   const pathId = `seal-${useId().replace(/:/g, '')}`;
   return (
     <div
-      className={`relative rounded-full bg-[#DFDCDC] text-[#171517] flex items-center justify-center select-none pointer-events-none ${className}`}
+      className={`relative rounded-full bg-[#DCDCDC]/70 text-[#0F0F0F] flex items-center justify-center select-none pointer-events-none ${className}`}
     >
       <div className="w-full h-full flex items-center justify-center animate-spin-slow">
         <svg viewBox="0 0 100 100" className="w-full h-full" direction="rtl">
@@ -219,9 +212,9 @@ const RotatingAuthenticitySeal: React.FC<{ text: string; className?: string }> =
             />
           </defs>
           <text
-            fill="#171517"
-            fontSize="8.8"
-            fontWeight="700"
+            fill="#0F0F0F"
+            fontSize="10.4"
+            fontWeight="400"
             fontFamily="Estedad, Vazirmatn, sans-serif"
             textAnchor="middle"
           >
@@ -285,7 +278,7 @@ export const OriginalProductsPage: React.FC = () => {
         (categorySlug === 'face-makeup' && p.categorySlug === 'eye-makeup') ||
         (categorySlug === 'skincare' && p.categorySlug === 'sunscreen')
     );
-    return matches.length >= 3 ? matches.slice(0, 3) : published.slice(0, 3);
+    return matches.length >= 3 ? matches : published.slice(0, 3);
   };
 
   const scrollToCollections = () => {
@@ -375,41 +368,44 @@ export const OriginalProductsPage: React.FC = () => {
         })}
 
         {/* Mid-Page Edge-to-Edge 50/50 Authenticity Banner matching orig_desktop_2.png */}
-        <section className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 rounded-none overflow-visible relative">
-          {/* Right Half: Solid Deep Magenta #C03479 with Rotating Seal + Copy */}
-          <div className="relative bg-[#C03479] text-white px-6 sm:px-10 md:px-14 lg:px-16 py-12 lg:py-16 flex flex-col justify-center items-start gap-5 text-right">
-            <div className="hidden sm:flex absolute -top-11 right-8 lg:right-12 z-20">
+        <section
+          data-originals-media-panel
+          className="relative grid w-full grid-cols-1 md:grid-cols-2"
+        >
+          {/* At narrow widths, the media precedes the text panel. */}
+          <div className="relative order-2 min-w-0 min-h-[318px] bg-[linear-gradient(270deg,#7C0E44_0%,#9E1E5D_49.86%,#C03479_100%)] px-2 py-8 text-right text-white flex flex-col items-start gap-4 md:order-1 md:min-h-[464px] md:px-[35px] md:pt-[112px] md:gap-[18px] min-[1100px]:min-h-[800px] min-[1100px]:gap-8 min-[1100px]:px-[clamp(60px,4.1667vw,100px)] min-[1100px]:pt-[257px]">
+            <div className="absolute -top-9 left-3.5 z-20 flex md:-top-[37px] md:left-auto md:right-[35px] min-[1100px]:-top-16 min-[1100px]:right-[clamp(60px,4.1667vw,100px)]">
               <RotatingAuthenticitySeal
                 text={cfg.rotatingBadgeText}
-                className="w-20 h-20 lg:w-[88px] lg:h-[88px]"
+                className="w-[72px] h-[72px] min-[1100px]:w-[126px] min-[1100px]:h-[126px]"
               />
             </div>
 
-            <h2 className="text-lg sm:text-2xl font-black leading-snug">
+            <h2 className="min-h-8 w-full max-w-[600px] break-words text-[16px] font-bold leading-8 md:text-[14px] md:leading-[26px] min-[1100px]:min-h-[44px] min-[1100px]:text-[20px] min-[1100px]:leading-9 min-[1100px]:font-semibold">
               {cfg.bannerTitle}
             </h2>
-            <p className="text-xs sm:text-sm text-[#FFF0F7]/95 leading-[2]">
+            <p className="min-h-[140px] w-full max-w-[600px] break-words text-sm font-normal leading-7 md:min-h-[120px] md:text-xs md:leading-6 min-[1100px]:min-h-[128px] min-[1100px]:text-[16px] min-[1100px]:leading-8">
               {cfg.bannerBody}
             </p>
 
             <button
               type="button"
               onClick={() => navigate('/shop?original=true')}
-              className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/80 text-white hover:bg-white hover:text-[#C03479] text-xs font-bold transition-colors"
+              className="inline-flex min-h-[50px] w-[206px] max-w-full items-center justify-between gap-2 rounded-full border border-white/80 pl-2 pr-4 text-xs font-medium text-white transition-colors duration-300 ease-[var(--figma-ease-out)] hover:bg-white hover:text-[#C03479] min-[1100px]:w-[252px] min-[1100px]:text-[16px]"
             >
-              <span>{cfg.ctaAllOriginalText || 'مشاهده محصولات اورجینال'}</span>
-              <span className="w-6 h-6 rounded-full bg-white text-[#C03479] flex items-center justify-center">
-                <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="min-w-0 break-words">{cfg.ctaAllOriginalText || 'مشاهده محصولات اورجینال'}</span>
+              <span className="w-8 h-8 shrink-0 rounded-full bg-white text-[#0F0F0F] flex items-center justify-center">
+                <ArrowLeft className="w-5 h-5" />
               </span>
             </button>
           </div>
 
-          {/* Left Half: Edge-to-Edge Hero Visual matching orig_desktop_2.png */}
-          <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[450px] bg-[#5B0810] overflow-hidden rounded-none">
-            <img
-              src={cfg.ambientImage || '/dow-assets/original-hero.webp'}
-              alt="تضمین اصالت کالاهای اورجینال"
-              className="w-full h-full object-cover object-right"
+          <div className="relative order-1 min-h-[318px] overflow-hidden bg-[#5B0810] md:order-2 md:min-h-[464px] min-[1100px]:min-h-[800px]">
+            <OriginalsMedia
+              key={`${cfg.ambientMediaType}-${cfg.ambientMediaUrl}`}
+              poster={cfg.ambientImage || '/dow-assets/original-hero.webp'}
+              url={cfg.ambientMediaUrl}
+              type={cfg.ambientMediaType}
             />
           </div>
         </section>

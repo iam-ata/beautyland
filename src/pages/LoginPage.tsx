@@ -11,7 +11,9 @@ export const LoginPage: React.FC = () => {
   const { requestOtp, verifyOtp, isAuthenticated } = useAuthStore();
   const { cms } = useStorefrontStore();
   const sp = cms.shopPages;
-  const { navigate } = useRouter();
+  const { navigate, path, queryParams } = useRouter();
+  const selectedOrder = path === '/profile' ? queryParams.get('order') : null;
+  const destination = selectedOrder ? '/profile?tab=orders&order=' + encodeURIComponent(selectedOrder) : '/profile';
 
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [mobile, setMobile] = useState('');
@@ -23,9 +25,9 @@ export const LoginPage: React.FC = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/profile');
+      navigate(destination);
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, destination]);
 
   useEffect(() => {
     if (step !== 'otp' || secondsLeft <= 0) return;
@@ -112,7 +114,7 @@ export const LoginPage: React.FC = () => {
         setError(res.error || 'کد تایید نامعتبر یا منقضی شده است.');
         return;
       }
-      navigate('/profile');
+      navigate(destination);
     } finally {
       setSubmitting(false);
     }

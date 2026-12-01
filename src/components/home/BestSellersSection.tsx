@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { isEntityPublished } from '@/services/scheduler';
+import { scrollOneCard } from '@/utils/storefrontMotion';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 
 export const BestSellersSection: React.FC = () => {
@@ -12,17 +13,12 @@ export const BestSellersSection: React.FC = () => {
   // Best selling items matching Home - Desktop.png & sec06_part_2.jpg
   const bestSellers = products
     .filter((p) => isEntityPublished(p))
-    .slice(8, 8 + (secCfg?.itemLimit || 8));
+    .sort((a, b) => b.reviewCount - a.reviewCount)
+    .slice(0, secCfg?.itemLimit || 8);
 
   // Designer Comment 39: Shift 1 card cleanly on click
   const slideOne = (dir: 'prev' | 'next') => {
-    if (!sliderRef.current) return;
-    const cardEl = sliderRef.current.querySelector('[data-best-card]') as HTMLElement | null;
-    const step = cardEl ? cardEl.offsetWidth + 24 : 300;
-    sliderRef.current.scrollBy({
-      left: dir === 'next' ? -step : step,
-      behavior: 'smooth',
-    });
+    scrollOneCard(sliderRef.current, dir);
   };
 
   return (

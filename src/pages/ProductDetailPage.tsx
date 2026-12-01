@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BellRing, Heart, Zap, Eye, ChevronLeft, GitCompareArrows } from 'lucide-react';
+import { apiRequest, isApiEnabled } from '@/services/apiClient';
+import { mapApiProduct } from '@/services/apiMappers';
 import { ProductGallery } from '@/components/product/ProductGallery';
 import { ShadeSelector } from '@/components/product/ShadeSelector';
 import { VolumeSelector } from '@/components/product/VolumeSelector';
@@ -11,7 +13,7 @@ import { RecentlyViewedStrip } from '@/components/product/RecentlyViewedStrip';
 import { TrustBadgesStrip } from '@/components/common/TrustBadgesStrip';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
-import { Shade, VolumeOption } from '@/types';
+import { Product, Shade, VolumeOption } from '@/types';
 import { useWishlistStore } from '@/stores/useWishlistStore';
 import { useCompareStore } from '@/stores/useCompareStore';
 import { useRecentlyViewedStore } from '@/stores/useRecentlyViewedStore';
@@ -32,7 +34,22 @@ export const ProductDetailPage: React.FC = () => {
   const { showToast } = useToastStore();
 
   const slug = path.replace('/product/', '').split('?')[0];
-  const rawProduct = products.find((p) => p.slug === slug);
+  const [detail, setDetail] = useState<{ slug: string; product?: Product }>();
+  const apiEnabled = isApiEnabled();
+  const rawProduct = (detail?.slug === slug ? detail.product : undefined) || products.find((p) => p.slug === slug);
+
+  useEffect(() => {
+    if (!apiEnabled || !slug) return;
+    const request = new AbortController();
+    void apiRequest<Record<string, unknown>>('/products/' + encodeURIComponent(slug), { signal: request.signal })
+      .then((result) => {
+        if (!request.signal.aborted) setDetail({ slug, product: mapApiProduct(result) });
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setDetail({ slug });
+      });
+    return () => request.abort();
+  }, [apiEnabled, slug]);
   const product =
     rawProduct && (isEntityPublished(rawProduct) || isAdmin) ? rawProduct : undefined;
 
@@ -50,10 +67,12 @@ export const ProductDetailPage: React.FC = () => {
     setSelectedVolume(product.isVariable ? undefined : product.volumes?.[0]);
     setStockAlertSent(false);
     recordViewedProduct(product.id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [product?.id, product?.isVariable, product?.volumes, recordViewedProduct]);
 
   if (!product) {
+    if (apiEnabled && detail?.slug !== slug) {
+      return <div role="status" className="figma-container py-16 text-sm">در حال بارگذاری محصول…</div>;
+    }
     return (
       <NotFoundPage
         customTitle="محصول مورد نظر یافت نشد"

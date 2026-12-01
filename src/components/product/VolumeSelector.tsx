@@ -28,7 +28,7 @@ export const VolumeSelector: React.FC<VolumeSelectorProps> = ({
               type="button"
               dir="ltr"
               onClick={() => onSelectVolume(vol)}
-              className={`h-9 min-w-[46px] px-2.5 rounded-[8px] bg-white text-xs transition-all ${
+              className={`h-9 min-w-[46px] px-2.5 rounded-[8px] bg-white text-xs transition-colors duration-100 ease-[var(--figma-ease-out)] ${
                 isSelected
                   ? 'border-[1.5px] border-[#171517] text-[#171517] font-bold'
                   : 'border border-[#EAE2E6] text-[#7A7477] font-medium hover:border-[#C03479]'

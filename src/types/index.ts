@@ -206,6 +206,7 @@ export interface ToastItem {
   type: 'success' | 'info' | 'warning' | 'error';
   duration?: number;
   isExiting?: boolean;
+  presentation?: 'cart' | 'wishlist';
 }
 
 export interface BlogPost {
@@ -730,6 +731,8 @@ export interface CmsConfig {
     bannerBody: string;
     rotatingBadgeText: string;
     ambientImage?: string;
+    ambientMediaUrl?: string;
+    ambientMediaType?: 'video' | 'gif';
     ctaAllOriginalText?: string;
     shelves?: {
       id: string;
@@ -930,6 +933,7 @@ export interface OrderCustomerRequest {
 
 export interface AdminOrder {
   id: string;
+  userId?: string | null;
   orderNumber: string;
   createdAt: string;
   createdAtIso: string;

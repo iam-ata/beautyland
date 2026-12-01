@@ -129,7 +129,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
   return (
     /* Single White Rounded Card Container matching pdp_var_d_0, pdp_var_d_1, pdp_var_m_1 */
     <section className="bg-white rounded-[20px] border border-[#EDE7EA] overflow-hidden text-right">
-      <div className="border-b border-[#EFEAEF] flex items-center justify-start md:justify-center gap-6 md:gap-10 px-5 sm:px-8 overflow-x-auto no-scrollbar">
+      <div className="border-b border-[#EFEAEF] flex items-center justify-start md:justify-center gap-6 md:gap-10 px-5 sm:px-8 overflow-x-auto no-scrollbar overscroll-x-contain">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -155,7 +155,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
       <div className="p-5 sm:p-8">
         {/* Tab 1: Specifications */}
         {activeTab === 'specs' && (
-          <div className="space-y-2.5 animate-fadeIn">
+          <div className="space-y-2.5 figma-state-in">
             {specsRows.map((row) => (
               <div key={row.key}>
                 {/* Mobile Single Pill Card (pdp_var_m_1) */}
@@ -184,7 +184,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
 
         {/* Tab 2: Description & Clinical Images (pdp_simple_d_1 & pdp_var_t_1) */}
         {activeTab === 'desc' && (
-          <div className="space-y-6 animate-fadeIn">
+          <div className="space-y-6 figma-state-in">
             <div className="space-y-3">
               <h3 className="text-base sm:text-lg font-extrabold text-[#171517]">
                 معرفی {product.title}
@@ -240,7 +240,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
 
         {/* Tab 3: Customer Reviews + Admin Reply + Add Review Form (Matches pdp_var_d_1) */}
         {activeTab === 'reviews' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fadeIn">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start figma-state-in">
             {/* Right Column: Reviews List */}
             <div className="lg:col-span-8 space-y-6">
               <div className="space-y-6">
@@ -337,7 +337,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
 
         {/* Tab 4: Customer Q&A */}
         {activeTab === 'qa' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start animate-fadeIn">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start figma-state-in">
             <div className="lg:col-span-8 space-y-4">
               {productQas.length === 0 ? (
                 <div className="p-6 rounded-[14px] bg-[#FAF7F8] text-xs text-[#6D666A] text-center">
@@ -402,7 +402,7 @@ export const ProductTabs: React.FC<ProductTabsProps> = ({ product }) => {
 
         {/* Tab 5: FAQ Accordion */}
         {activeTab === 'faq' && (
-          <div className="space-y-3 max-w-3xl mx-auto animate-fadeIn">
+          <div className="space-y-3 max-w-3xl mx-auto figma-state-in">
             {faqs.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (

@@ -1,14 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Globe, Image as ImageIcon, ShieldCheck, Sliders } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { SiteGeneralSettings } from '@/types';
+import { ApiError, apiRequest, isApiEnabled } from '@/services/apiClient';
 import { AdminPanel, FieldLabel, ToggleSwitch } from '../AdminPrimitives';
 import { MediaPickerField } from '../editors/MediaPickerField';
 
 export const AdminGeneralSettingsPanel: React.FC = () => {
   const { cms, seo, updateCms, updateSeo } = useStorefrontStore();
   const { showToast } = useToastStore();
+  const [saving, setSaving] = useState(false);
 
   const settings: SiteGeneralSettings = cms.siteSettings || {
     siteTagline: 'خرید تخصصی لوازم آرایشی، مراقبت پوست و عطر اصل',
@@ -39,8 +41,24 @@ export const AdminGeneralSettingsPanel: React.FC = () => {
     }));
   };
 
-  const notifySaved = (msg = 'تنظیمات عمومی سایت با موفقیت ذخیره و در ویترین اعمال شد.') => {
-    showToast(msg, 'success');
+  const notifySaved = async (msg = 'تنظیمات عمومی سایت ذخیره شد.') => {
+    if (!isApiEnabled()) {
+      showToast('تغییرات فقط در پیش‌نمایش اعمال شدند.', 'info');
+      return;
+    }
+    const current = useStorefrontStore.getState().cms;
+    setSaving(true);
+    try {
+      await apiRequest('/admin/cms/siteIdentity', {
+        method: 'PUT',
+        body: { payload: { siteName: current.siteName, logoUrl: current.logoUrl, siteSettings: current.siteSettings || settings } },
+      });
+      showToast(msg, 'success');
+    } catch (error) {
+      showToast(error instanceof ApiError ? error.detail : 'ذخیره تنظیمات انجام نشد.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -53,6 +71,7 @@ export const AdminGeneralSettingsPanel: React.FC = () => {
           <button
             type="button"
             onClick={() => notifySaved()}
+            disabled={saving}
             className="min-h-[38px] px-4 rounded-[8px] bg-[#9E1E5D] hover:bg-[#83194F] text-white text-xs font-bold inline-flex items-center gap-1.5"
           >
             <Globe className="w-4 h-4" aria-hidden="true" />

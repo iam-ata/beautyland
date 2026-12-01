@@ -8,6 +8,8 @@ import { AdminPanel, FieldLabel, StatusBadge, ToggleSwitch } from '../AdminPrimi
 import { PublishScheduleFields } from '../PublishScheduleFields';
 import { RevisionsModal } from '../RevisionsModal';
 import { MediaPickerField } from '../editors/MediaPickerField';
+import { appearanceSections } from '@/services/cmsAppearance';
+import { ApiError, apiRequest, isApiEnabled } from '@/services/apiClient';
 
 export type AppearanceView =
   | 'home-sections'
@@ -24,13 +26,43 @@ interface AdminAppearancePanelsProps {
 export const AdminAppearancePanels: React.FC<AdminAppearancePanelsProps> = ({
   view,
 }) => {
+  const [saving, setSaving] = useState(false);
+  const { showToast } = useToastStore();
+  const publish = async () => {
+    const cms = useStorefrontStore.getState().cms;
+    const payload = Object.fromEntries(appearanceSections[view].map(key => [key, cms[key]]));
+    setSaving(true);
+    try {
+      await apiRequest(`/admin/cms/appearance-${view}`, { method: 'PUT', body: { payload } });
+      showToast('تغییرات ویترین در سرور ذخیره شد.', 'success');
+    } catch (error) {
+      showToast(error instanceof ApiError ? error.detail : 'انتشار تغییرات انجام نشد.', 'error');
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <div className="space-y-5">
+      {isApiEnabled() && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3">
+        <p className="text-xs text-[#595452]">برای اعمال تغییرات در ویترین، این بخش را منتشر کنید.</p>
+        <button type="button" disabled={saving} onClick={() => void publish()} className="min-h-10 rounded-lg bg-[#9E1E5D] px-4 text-sm text-white disabled:opacity-50">
+          {saving ? 'در حال انتشار…' : 'انتشار تغییرات ویترین'}
+        </button>
+      </div>}
+      <AppearanceEditor key={view} view={view} />
+    </div>
+  );
+};
+
+const AppearanceEditor: React.FC<AdminAppearancePanelsProps> = ({
+  view,
+}) => {
   const { cms, products, customPages, customForms, updateCms, reorderHomeSection } =
     useStorefrontStore();
   const { showToast } = useToastStore();
   const [revisionsOpen, setRevisionsOpen] = useState(false);
 
   const notifySaved = (msg = 'تنظیمات ویترین در فروشگاه اعمال شد.') => {
-    showToast(msg, 'success');
+    showToast(isApiEnabled() ? 'تغییر در پیش‌نمایش ثبت شد. برای انتشار، بخش را ذخیره کنید.' : msg, 'info');
   };
 
   const addSlide = () => {

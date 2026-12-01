@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useRouter } from '@/context/RouterContext';
+import { useCatalogPage } from '@/hooks/useCatalogPage';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { useAnimatedPresence } from '@/hooks/useAnimatedPresence';
 import { isEntityPublished } from '@/services/scheduler';
 import { toFa } from '@/utils/formatters';
@@ -21,28 +23,20 @@ interface SearchOverlayProps {
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
+  const [settledQuery, setSettledQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const { products, categories, cms } = useStorefrontStore();
   const { navigate } = useRouter();
-  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 210);
+  const { shouldRender, isExiting } = useAnimatedPresence(isOpen, 0);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 60);
-    }
+    if (!isOpen) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  useEffect(() => {
-    if (shouldRender) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-      setQuery('');
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [shouldRender]);
+  useBodyScrollLock(shouldRender);
+  useEffect(() => { if (!shouldRender) setQuery(''); }, [shouldRender]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -53,12 +47,18 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!shouldRender) return null;
-
   const q = query.trim().toLowerCase();
+  useEffect(() => {
+    if (!q) {
+      setSettledQuery('');
+      return;
+    }
+    const timer = window.setTimeout(() => setSettledQuery(q), 200);
+    return () => window.clearTimeout(timer);
+  }, [q]);
 
   const publishedProducts = products.filter((p) => isEntityPublished(p));
-  const filteredProducts = q
+  const localMatches = q
     ? publishedProducts.filter(
         (p) =>
           p.title.toLowerCase().includes(q) ||
@@ -67,6 +67,12 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
           (p.description || '').toLowerCase().includes(q)
       )
     : [];
+
+  const resultLimit = cms.headerUi.searchResultsLimit || 4;
+  const searchPage = useCatalogPage({ sortBy: 'popular' }, 1, resultLimit, localMatches, settledQuery, undefined, isOpen && !!q && q === settledQuery);
+  const filteredProducts = q ? searchPage.items : [];
+
+  if (!shouldRender) return null;
 
   const publishedCategories = categories.filter((c) => isEntityPublished(c));
   const validCategories = cms.rules.hideZeroStockCategories
@@ -94,8 +100,14 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     onClose();
   };
 
+  const openSearchResults = () => {
+    if (!q) return;
+    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
+    onClose();
+  };
+
   const noResults =
-    q !== '' && filteredProducts.length === 0 && filteredCategories.length === 0;
+    q !== '' && !searchPage.loading && filteredProducts.length === 0 && filteredCategories.length === 0;
 
   return (
     <div
@@ -103,8 +115,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
     >
       {/* Semi-Transparent Dark Backdrop matching Search (step1-3).png */}
       <div
-        className={`fixed inset-0 bg-black/50 backdrop-blur-[1px] ${
-          isExiting ? 'animate-fadeOut' : 'animate-fadeIn'
+        className={`fixed inset-0 figma-backdrop ${
+          isExiting ? 'pointer-events-none' : ''
         }`}
         onClick={onClose}
       />
@@ -112,13 +124,15 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
       {/* Docked Right Header Container matching exact Top Header alignment */}
       <div className="relative z-10 figma-header-container pt-11 sm:pt-12 flex flex-col items-stretch sm:items-start">
         <div
-          className={`w-full sm:w-[540px] md:w-[560px] space-y-2.5 ${
-            isExiting ? 'animate-modalOut' : 'animate-modalIn'
-          }`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="جستجوی محصولات"
+          aria-busy={searchPage.loading}
+          className="w-full space-y-2 sm:w-[540px] md:w-[568px]"
         >
           {/* Card 1: Docked Rounded Input Pill (Separate from dropdown card per Search (step1-3).png) */}
           <div
-            className={`flex items-center px-3.5 h-[52px] sm:h-[56px] rounded-[14px] bg-white shadow-xl border ${
+            className={`flex items-center px-3.5 h-[50px] rounded-[14px] bg-white shadow-xl border ${
               q ? 'border-[#C03479]' : 'border-[#E5DDE1]'
             }`}
           >
@@ -131,6 +145,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') openSearchResults(); }}
               placeholder={cms.headerUi.searchPlaceholder}
               className={`w-full text-sm font-medium bg-transparent outline-none ${
                 q ? 'text-[#9E1E5D]' : 'text-[#171517]'
@@ -217,14 +232,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
 
                     <button
                       type="button"
-                      onClick={() => {
-                        navigate(`/shop?q=${encodeURIComponent(query.trim())}`);
-                        onClose();
-                      }}
+                      onClick={openSearchResults}
                       className="w-full py-2.5 rounded-[10px] border border-[#C03479] text-[#A02362] hover:bg-[#FFF0F7] text-xs font-bold flex items-center justify-center gap-2 transition-colors"
                     >
                       <Eye className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />
-                      <span>مشاهده همه {toFa(filteredProducts.length)} محصول</span>
+                      <span>مشاهده همه {toFa(searchPage.total)} محصول</span>
                     </button>
                   </div>
                 )}

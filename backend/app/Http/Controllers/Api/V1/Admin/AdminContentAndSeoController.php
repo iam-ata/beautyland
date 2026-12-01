@@ -146,6 +146,53 @@ final class AdminContentAndSeoController extends Controller
 
     public function putCmsSlice(Request $request, string $key, StorefrontRulesProvider $provider): JsonResponse
     {
+        $appearance = match ($key) {
+            'appearance-home-sections' => ['homeSections', 'flashDeals'],
+            'appearance-hero' => ['announcement', 'heroSlides', 'heroVideoUrl'],
+            'appearance-banners' => ['promoBanners', 'perfumePromos', 'perfumeShowcase'],
+            'appearance-menus' => ['headerUi', 'headerNav', 'footerQuickLinks', 'footerImportantLinks'],
+            'appearance-footer' => ['footer', 'footerUi'],
+            'appearance-overlays' => ['welcomePopup', 'conditionalPopups', 'floatingWidget'],
+            default => [],
+        };
+        if ($appearance !== []) {
+            $rules = ['payload' => ['required', 'array:'.implode(',', $appearance)]];
+            foreach ($appearance as $field) {
+                $rules['payload.'.$field] = $field === 'heroVideoUrl' ? ['nullable', 'string', 'max:2048'] : ['nullable', 'array', 'max:100'];
+            }
+            $validated = $request->validate($rules);
+            abort_if(strlen(json_encode($validated, JSON_THROW_ON_ERROR)) > 262144, 413);
+            $provider->putSlice($key, $validated['payload']);
+
+            return response()->json(['data' => ['key' => $key, 'payload' => $provider->getSlice($key)]]);
+        }
+        if ($key === 'siteIdentity') {
+            $v = $request->validate([
+                'payload' => ['required', 'array:siteName,logoUrl,siteSettings'],
+                'payload.siteName' => ['required', 'string', 'max:120'],
+                'payload.logoUrl' => ['nullable', 'string', 'max:2048'],
+                'payload.siteSettings' => ['required', 'array:siteTagline,siteDescription,footerLogoUrl,faviconUrl,currencyLabel,dateFormat,timezoneLabel,defaultMetaTitleSuffix,defaultExcerptWords,postsPerPage,autoApproveReviews,autoApproveQna,enableProductCompare,enableRecentlyViewed,enableGuestTracking,enableBackInStockAlerts'],
+                'payload.siteSettings.siteTagline' => ['nullable', 'string', 'max:180'],
+                'payload.siteSettings.siteDescription' => ['nullable', 'string', 'max:1000'],
+                'payload.siteSettings.footerLogoUrl' => ['nullable', 'string', 'max:2048'],
+                'payload.siteSettings.faviconUrl' => ['nullable', 'string', 'max:2048'],
+                'payload.siteSettings.currencyLabel' => ['nullable', 'string', 'max:32'],
+                'payload.siteSettings.dateFormat' => ['nullable', 'in:shamsi,iso'],
+                'payload.siteSettings.timezoneLabel' => ['nullable', 'string', 'max:80'],
+                'payload.siteSettings.defaultMetaTitleSuffix' => ['nullable', 'string', 'max:120'],
+                'payload.siteSettings.defaultExcerptWords' => ['nullable', 'integer', 'min:5', 'max:120'],
+                'payload.siteSettings.postsPerPage' => ['nullable', 'integer', 'min:1', 'max:100'],
+                'payload.siteSettings.autoApproveReviews' => ['sometimes', 'boolean'],
+                'payload.siteSettings.autoApproveQna' => ['sometimes', 'boolean'],
+                'payload.siteSettings.enableProductCompare' => ['sometimes', 'boolean'],
+                'payload.siteSettings.enableRecentlyViewed' => ['sometimes', 'boolean'],
+                'payload.siteSettings.enableGuestTracking' => ['sometimes', 'boolean'],
+                'payload.siteSettings.enableBackInStockAlerts' => ['sometimes', 'boolean'],
+            ]);
+            $provider->putSlice($key, $v['payload']);
+
+            return response()->json(['data' => ['key' => $key, 'payload' => $provider->getSlice($key)]]);
+        }
         $v = $request->validate(['payload' => ['present']]);
         $provider->putSlice($key, $v['payload']);
 
