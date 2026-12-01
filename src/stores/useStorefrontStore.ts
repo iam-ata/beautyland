@@ -460,8 +460,8 @@ interface StorefrontState {
   deleteCoupon: (couponId: string) => void;
 
   // Accounting Ledger
-  addLedgerEntry: (entry: Omit<LedgerEntry, 'id'>) => void;
-  deleteLedgerEntry: (entryId: string) => void;
+  addLedgerEntry: (entry: Omit<LedgerEntry, 'id'>) => Promise<void>;
+  deleteLedgerEntry: (entryId: string) => Promise<void>;
 
   // SEO
   updateSeo: (updater: (prev: SeoSettings) => SeoSettings) => void;
@@ -2350,12 +2350,8 @@ export const useStorefrontStore = create<StorefrontState>()(
         }
       },
 
-      addLedgerEntry: (entry) => {
-        const tempId = `led-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        set((state) => ({
-          ledgerEntries: [{ ...entry, id: tempId }, ...state.ledgerEntries],
-        }));
-        runApiSync(async () => {
+      addLedgerEntry: async (entry) => {
+        if (isApiEnabled()) {
           const saved = await apiRequest<Record<string, unknown>>('/admin/ledger', {
             method: 'POST',
             body: {
@@ -2371,19 +2367,19 @@ export const useStorefrontStore = create<StorefrontState>()(
             },
           });
           const mapped = mapApiLedger(saved);
-          set((s) => ({
-            ledgerEntries: s.ledgerEntries.map((l) => (l.id === tempId ? mapped : l)),
-          }));
-        });
+          set((s) => ({ ledgerEntries: [mapped, ...s.ledgerEntries] }));
+          return;
+        }
+        set((state) => ({
+          ledgerEntries: [{ ...entry, id: `led-${Date.now()}` }, ...state.ledgerEntries],
+        }));
       },
 
-      deleteLedgerEntry: (entryId) => {
+      deleteLedgerEntry: async (entryId) => {
+        if (isApiEnabled()) await apiRequest(`/admin/ledger/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
         set((state) => ({
           ledgerEntries: state.ledgerEntries.filter((e) => e.id !== entryId),
         }));
-        if (isNumericId(entryId)) {
-          runApiSync(() => apiRequest(`/admin/ledger/${entryId}`, { method: 'DELETE' }));
-        }
       },
 
       updateSeo: (updater) => set((state) => ({ seo: updater(state.seo) })),

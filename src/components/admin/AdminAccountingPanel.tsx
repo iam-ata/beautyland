@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import { useStorefrontStore } from '@/stores/useStorefrontStore';
 import { useToastStore } from '@/stores/useToastStore';
 import { LedgerEntry } from '@/types';
 import { computeFinancialSummary } from '@/utils/accounting';
+import { ApiError, apiRequest, isApiEnabled } from '@/services/apiClient';
 import {
   downloadTextFile,
   escapeCsvCell,
@@ -49,7 +50,21 @@ export const AdminAccountingPanel: React.FC = () => {
   } = useStorefrontStore();
   const { showToast } = useToastStore();
 
-  const summary = useMemo(
+  const [serverSummary, setServerSummary] = useState<Partial<ReturnType<typeof computeFinancialSummary>> & { pendingSettlement?: number }>();
+  const [summaryFailed, setSummaryFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const remote = isApiEnabled();
+  useEffect(() => {
+    if (!remote) return;
+    const request = new AbortController();
+    setSummaryFailed(false);
+    apiRequest<NonNullable<typeof serverSummary>>('/admin/accounting/summary', { signal: request.signal })
+      .then(setServerSummary)
+      .catch(() => { if (!request.signal.aborted) setSummaryFailed(true); });
+    return () => request.abort();
+  }, [remote, orders, ledgerEntries]);
+
+  const localSummary = useMemo(
     () =>
       computeFinancialSummary(
         orders,
@@ -60,6 +75,7 @@ export const AdminAccountingPanel: React.FC = () => {
       ),
     [orders, ledgerEntries, products, categories, cms.paymentGateways]
   );
+  const summary = { ...localSummary, ...serverSummary, pendingSettlementSales: serverSummary?.pendingSettlement ?? localSummary.pendingSettlementSales };
 
   const [entryType, setEntryType] = useState<'expense' | 'income'>('expense');
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
@@ -69,32 +85,37 @@ export const AdminAccountingPanel: React.FC = () => {
   const [reference, setReference] = useState('');
   const [error, setError] = useState('');
 
-  const handleAddEntry = (e: React.FormEvent) => {
+  const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault();
     const numericAmount = Number(amount);
     if (!title.trim()) {
       setError('شرح سند مالی الزامی است.');
       return;
     }
-    if (!numericAmount || numericAmount <= 0) {
+    if (!Number.isSafeInteger(numericAmount) || numericAmount <= 0) {
       setError('مبلغ سند باید بیشتر از صفر باشد.');
       return;
     }
     setError('');
-    addLedgerEntry({
-      date: getNowShamsiLabel().split('|')[0].trim(),
-      isoDate: getTodayIso(),
-      type: entryType,
-      category,
-      title: title.trim(),
-      amount: numericAmount,
-      method,
-      reference: reference.trim() || undefined,
-    });
-    setTitle('');
-    setAmount('');
-    setReference('');
-    showToast('سند در دفتر کل مالی ثبت شد و سود خالص به‌روزرسانی گردید.', 'success');
+    setSaving(true);
+    try {
+      await addLedgerEntry({
+        date: getNowShamsiLabel().split('|')[0].trim(),
+        isoDate: getTodayIso(),
+        type: entryType,
+        category,
+        title: title.trim(),
+        amount: numericAmount,
+        method,
+        reference: reference.trim() || undefined,
+      });
+      setTitle('');
+      setAmount('');
+      setReference('');
+      showToast('سند در دفتر کل مالی ثبت شد.', 'success');
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.detail : 'ثبت سند انجام نشد.');
+    } finally { setSaving(false); }
   };
 
   const handleExportCsv = () => {
@@ -148,7 +169,7 @@ export const AdminAccountingPanel: React.FC = () => {
       {/* P&L Statement + Export Toolbar */}
       <AdminPanel
         title="صورت سود و زیان واقعی (P&L Statement)"
-        subtitle="تمام اعداد دقیقاً از مجموع سفارش‌های فعال، بهای تمام‌شده کالا (COGS)، کارمزد درگاه‌ها و اسناد دفتر کل محاسبه می‌شوند"
+        subtitle={remote ? summaryFailed ? 'دریافت جمع کل سرور انجام نشد. ارقام فعلی فقط بر اساس رکوردهای بارگذاری‌شده‌اند.' : serverSummary ? 'جمع کل سفارش‌ها و دفتر مالی از سرور. تفکیک درگاه و فایل خروجی بر اساس رکوردهای بارگذاری‌شده است.' : 'در حال دریافت جمع کل از سرور…' : 'محاسبه بر اساس سفارش‌ها و اسناد دفتر کل در پیش‌نمایش'}
         actions={
           <div className="flex items-center gap-2 print:hidden">
             <button
@@ -290,7 +311,7 @@ export const AdminAccountingPanel: React.FC = () => {
           title="ثبت سند جدید در دفتر کل"
           subtitle="هزینه‌های بسته‌بندی، تبلیغات، خرید کالا یا سایر درآمدها را ثبت کنید"
         >
-          <form onSubmit={handleAddEntry} className="space-y-3.5">
+          <form onSubmit={handleAddEntry} aria-busy={saving} className="space-y-3.5">
             <ErrorNotice message={error} onDismiss={() => setError('')} />
 
             <div className="grid grid-cols-2 gap-2">
@@ -391,6 +412,7 @@ export const AdminAccountingPanel: React.FC = () => {
 
             <button
               type="submit"
+              disabled={saving}
               className="w-full min-h-[42px] rounded-[8px] bg-[#9E1E5D] hover:bg-[#83194F] text-white text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
@@ -445,9 +467,14 @@ export const AdminAccountingPanel: React.FC = () => {
                     <button
                       type="button"
                       aria-label={`حذف سند ${entry.title}`}
-                      onClick={() => {
-                        deleteLedgerEntry(entry.id);
-                        showToast('سند از دفتر کل حذف شد.', 'info');
+                      onClick={async () => {
+                        if (!window.confirm('این سند از دفتر کل حذف شود؟')) return;
+                        try {
+                          await deleteLedgerEntry(entry.id);
+                          showToast('سند از دفتر کل حذف شد.', 'info');
+                        } catch (cause) {
+                          showToast(cause instanceof ApiError ? cause.detail : 'حذف سند انجام نشد.', 'error');
+                        }
                       }}
                       className="w-8 h-8 rounded-[8px] border border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C] flex items-center justify-center print:hidden"
                     >
